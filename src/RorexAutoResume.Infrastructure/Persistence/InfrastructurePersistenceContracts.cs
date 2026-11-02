@@ -1,0 +1,193 @@
+using System.Text;
+using RorexAutoResume.Core.Configuration;
+using RorexAutoResume.Core.Domain;
+
+namespace RorexAutoResume.Infrastructure.Persistence;
+
+public sealed class TailorJobConcurrencyException : Exception
+{
+    public TailorJobConcurrencyException(Guid jobId, long expectedVersion, long? actualVersion)
+        : base($"Job '{jobId:D}' changed concurrently (expected version {expectedVersion}, actual version {actualVersion?.ToString() ?? "missing"}).")
+    {
+        JobId = jobId;
+        ExpectedVersion = expectedVersion;
+        ActualVersion = actualVersion;
+    }
+
+    public Guid JobId { get; }
+    public long ExpectedVersion { get; }
+    public long? ActualVersion { get; }
+}
+
+public sealed class DuplicateIdempotencyKeyException : Exception
+{
+    public DuplicateIdempotencyKeyException(string idempotencyKey, Exception? innerException = null)
+        : base("The idempotency key is already in use.", innerException) =>
+        IdempotencyKey = idempotencyKey;
+
+    public string IdempotencyKey { get; }
+}
+
+public sealed record TailorJobQuery(
+    IReadOnlyCollection<TailorJobStatus>? Statuses = null,
+    int Offset = 0,
+    int Limit = 100,
+    bool NewestFirst = true);
+
+public sealed record TailorJobSearchQuery(
+    string JobDescription = "",
+    string Company = "",
+    string Title = "",
+    int Limit = 500);
+
+public interface ITailorJobQueryRepository
+{
+    Task<TailorJob?> FindLatestCompletedAsync(
+        Uri? jobUrl,
+        string? identityKey,
+        string? clientInstanceId,
+        string? legalName,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<TailorJob>> ListAsync(
+        TailorJobQuery query,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<TailorJob>> SearchAsync(
+        TailorJobSearchQuery query,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyDictionary<TailorJobStatus, int>> CountByStatusAsync(
+        CancellationToken cancellationToken = default);
+}
+
+public interface ITailorJobMaintenanceRepository
+{
+    Task<int> DeleteTerminalAsync(
+        IReadOnlyCollection<Guid> jobIds,
+        CancellationToken cancellationToken = default);
+}
+
+public interface IAutoResumeSettingsStore
+{
+    Task<AutoResumeSettings?> LoadAsync(CancellationToken cancellationToken = default);
+    Task SaveAsync(AutoResumeSettings settings, CancellationToken cancellationToken = default);
+}
+
+/// <summary>
+/// Settings missing from Core because they belong to desktop/infrastructure
+/// composition rather than the domain state machine.
+/// </summary>
+public sealed record InfrastructureAppSettings
+{
+    public required AutoResumeSettings Runtime { get; init; }
+    public string ChatGptProjectUrl { get; init; } = string.Empty;
+    public IReadOnlyList<CandidateProjectSettings> CandidateProjects { get; init; } = [];
+    public string SharedWebViewUserDataDirectory { get; init; } = string.Empty;
+    public string LibreOfficeExecutablePath { get; init; } = string.Empty;
+    public string ScreenshotDirectory { get; init; } = string.Empty;
+    public bool ArtifactDirectoryConfirmed { get; init; }
+    public GlobalProxySettings Proxy { get; init; } = new();
+}
+
+public sealed record CandidateProjectSettings
+{
+    public string LegalName { get; init; } = string.Empty;
+    public string ChatGptProjectUrl { get; init; } = string.Empty;
+    public string ArtifactDirectory { get; init; } = string.Empty;
+}
+
+public static class CandidateProjectRouting
+{
+    public static string Resolve(
+        IEnumerable<CandidateProjectSettings> projects,
+        string? legalName)
+    {
+        var normalizedName = NormalizeLegalName(legalName);
+        if (normalizedName.Length == 0)
+        {
+            throw new InvalidOperationException(
+                "The tailoring request has no Legal Name. Save a Legal Name in Rorex and try again.");
+        }
+
+        var match = Find(projects, normalizedName);
+        if (match is null)
+        {
+            throw new InvalidOperationException(
+                $"No ChatGPT project is configured for Legal Name '{legalName?.Trim()}'. " +
+                "Add that exact candidate in Settings.");
+        }
+
+        return match.ChatGptProjectUrl;
+    }
+
+    public static string? ResolveArtifactDirectory(
+        IEnumerable<CandidateProjectSettings> projects,
+        string? legalName)
+    {
+        var normalizedName = NormalizeLegalName(legalName);
+        if (normalizedName.Length == 0)
+        {
+            return null;
+        }
+
+        var match = Find(projects, normalizedName);
+        return string.IsNullOrWhiteSpace(match?.ArtifactDirectory)
+            ? null
+            : match.ArtifactDirectory;
+    }
+
+    private static CandidateProjectSettings? Find(
+        IEnumerable<CandidateProjectSettings> projects,
+        string normalizedName) =>
+        projects.FirstOrDefault(project =>
+            NormalizeLegalName(project.LegalName).Equals(
+                normalizedName,
+                StringComparison.Ordinal));
+
+    public static string NormalizeLegalName(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return string.Empty;
+        }
+
+        var source = value.Normalize(NormalizationForm.FormKC).Trim();
+        var builder = new StringBuilder(source.Length);
+        var pendingSpace = false;
+        foreach (var character in source)
+        {
+            if (char.IsWhiteSpace(character))
+            {
+                pendingSpace = builder.Length > 0;
+                continue;
+            }
+
+            if (pendingSpace)
+            {
+                builder.Append(' ');
+                pendingSpace = false;
+            }
+
+            builder.Append(char.ToUpperInvariant(character));
+        }
+
+        return builder.ToString();
+    }
+}
+
+public sealed record GlobalProxySettings
+{
+    public bool Enabled { get; init; }
+    public string Scheme { get; init; } = "http";
+    public string Host { get; init; } = string.Empty;
+    public int Port { get; init; } = 8080;
+    public string BypassList { get; init; } = "localhost;127.0.0.1";
+    public bool HasCredentials { get; init; }
+}
+
+public interface IInfrastructureAppSettingsStore
+{
+    Task<InfrastructureAppSettings?> LoadAsync(CancellationToken cancellationToken = default);
+    Task SaveAsync(InfrastructureAppSettings settings, CancellationToken cancellationToken = default);
+}

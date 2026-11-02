@@ -1,0 +1,831 @@
+﻿<Window x:Class="RorexAutoResume.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Rorex Auto Resume" Height="900" Width="1440" MinHeight="640" MinWidth="920"
+        Icon="Assets/rorex-brand.ico" WindowStartupLocation="CenterScreen"
+        Background="#0B1120" Foreground="#E5E7EB" FontFamily="Segoe UI" FontSize="13"
+        UseLayoutRounding="True" Loaded="Window_Loaded" Closing="Window_Closing">
+    <Window.Resources>
+        <SolidColorBrush x:Key="Panel" Color="#111827"/>
+        <SolidColorBrush x:Key="Raised" Color="#172033"/>
+        <SolidColorBrush x:Key="Accent" Color="#D4AF37"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#0F172A"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="#F8FAFC"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#172033"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#F8FAFC"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#334155"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#F6E27A"/>
+        <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#E5E7EB"/></Style>
+        <Style TargetType="Label"><Setter Property="Foreground" Value="#CBD5E1"/><Setter Property="Padding" Value="0,7,8,4"/></Style>
+        <Style TargetType="ToolTip">
+            <Setter Property="Foreground" Value="#F8FAFC"/>
+            <Setter Property="Background" Value="#172033"/>
+            <Setter Property="BorderBrush" Value="#D4AF37"/>
+            <Setter Property="MaxWidth" Value="480"/>
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToolTip">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="5" Padding="9,6">
+                            <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#0F172A"/><Setter Property="Foreground" Value="#F8FAFC"/>
+            <Setter Property="BorderBrush" Value="#334155"/><Setter Property="CaretBrush" Value="White"/><Setter Property="Padding" Value="8,6"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="#0F172A"/><Setter Property="Foreground" Value="#F8FAFC"/>
+            <Setter Property="BorderBrush" Value="#334155"/><Setter Property="Padding" Value="6,4"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton x:Name="DropDownToggle" Focusable="False" ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="ToggleBorder" Background="#0F172A" BorderBrush="#475569"
+                                                BorderThickness="1" CornerRadius="3">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="30"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="1" Background="#172033" CornerRadius="0,3,3,0"/>
+                                                <Path Grid.Column="1" Data="M 0 0 L 4 4 L 8 0" Stroke="#CBD5E1"
+                                                      StrokeThickness="1.5" HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="ToggleBorder" Property="BorderBrush" Value="#D4AF37"/>
+                                            </Trigger>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="ToggleBorder" Property="BorderBrush" Value="#F6E27A"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter Margin="10,0,34,0" VerticalAlignment="Center"
+                                              HorizontalAlignment="Left" IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              TextElement.Foreground="#F8FAFC"/>
+                            <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                                <Border Background="#0F172A" BorderBrush="#475569" BorderThickness="1"
+                                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                        MaxHeight="300">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Background" Value="#0F172A"/><Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="Padding" Value="9,6"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#1E293B"/><Setter Property="Foreground" Value="#F8FAFC"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#334155"/><Setter Property="Foreground" Value="#F6E27A"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#243147"/><Setter Property="Foreground" Value="#F8FAFC"/>
+            <Setter Property="BorderBrush" Value="#3A4B67"/><Setter Property="Padding" Value="12,7"/>
+            <Setter Property="Margin" Value="0,0,7,0"/><Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#2563EB"/><Setter Property="BorderBrush" Value="#3B82F6"/>
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="#CBD5E1"/><Setter Property="Background" Value="#0F172A"/>
+            <Setter Property="BorderBrush" Value="#334155"/><Setter Property="Padding" Value="18,10"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="TabBorder" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1,1,1,0"
+                                Padding="{TemplateBinding Padding}" Margin="0,0,3,0">
+                            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#172033"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#1E293B"/>
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="#D4AF37"/>
+                                <Setter Property="Foreground" Value="#F6E27A"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="#111827"/><Setter Property="Foreground" Value="#E5E7EB"/>
+            <Setter Property="BorderBrush" Value="#29354A"/><Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#243047"/><Setter Property="RowBackground" Value="#111827"/>
+            <Setter Property="AlternatingRowBackground" Value="#151F31"/><Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="RowHeight" Value="34"/><Setter Property="ColumnHeaderHeight" Value="36"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+        </Style>
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#1E293B"/><Setter Property="Foreground" Value="#CBD5E1"/>
+            <Setter Property="Padding" Value="8"/><Setter Property="BorderBrush" Value="#334155"/>
+        </Style>
+        <Style TargetType="DataGridRow">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="ToolTip" Value="{Binding HoverText}"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#22304A"/>
+                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#334155"/>
+                    <Setter Property="Foreground" Value="#F6E27A"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="DataGridCell">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="5,2"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=DataGridRow}}"
+                             Value="True">
+                    <Setter Property="Background" Value="#22304A"/>
+                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                </DataTrigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#334155"/>
+                    <Setter Property="Foreground" Value="#F6E27A"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="ListBox"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/></Style>
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="#E5E7EB"/><Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,0,0,7"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        </Style>
+        <Style x:Key="MetricCard" TargetType="Border">
+            <Setter Property="Background" Value="#0F172A"/><Setter Property="BorderBrush" Value="#29354A"/>
+            <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="10,7"/><Setter Property="Margin" Value="0,0,8,0"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="14">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="12"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <Border Background="{StaticResource Panel}" BorderBrush="#29354A" BorderThickness="1" CornerRadius="8" Padding="15">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="Assets/rorex-brand.png" Width="38" Height="38" Stretch="Uniform" Margin="0,0,10,0"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="ROREX" FontWeight="Bold" FontSize="18" Foreground="{StaticResource Accent}"/>
+                        <TextBlock Text="AUTO RESUME" FontWeight="SemiBold" FontSize="10" Foreground="#94A3B8"/>
+                    </StackPanel>
+                    <Border x:Name="ApiBadge" Background="#3F1D24" CornerRadius="12" Margin="16,0,0,0" Padding="10,4">
+                        <TextBlock x:Name="ApiStatusText" Text="API STOPPED" Foreground="#FCA5A5" FontWeight="SemiBold"/>
+                    </Border>
+                    <TextBlock x:Name="StatusMessageText" Text="Starting…" Foreground="#94A3B8" Margin="14,0,8,0"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button x:Name="StartStopButton" Content="Stop service" Click="StartStop_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <TabControl Grid.Row="2" Background="#0B1120" BorderBrush="#29354A">
+            <TabItem Header="Dashboard">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="11*" MinWidth="500"/>
+                        <ColumnDefinition Width="6"/>
+                        <ColumnDefinition Width="9*" MinWidth="440"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Background="{StaticResource Panel}" BorderBrush="#29354A" BorderThickness="1" CornerRadius="7" Padding="11">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="JOB QUEUE" FontSize="12" FontWeight="SemiBold" Foreground="#94A3B8"
+                                               VerticalAlignment="Center" Margin="3,0,12,0"/>
+                                    <ComboBox x:Name="JobFilterCombo" Width="140" Height="32"
+                                              SelectionChanged="JobFilter_SelectionChanged">
+                                        <ComboBoxItem Content="All jobs" IsSelected="True"/><ComboBoxItem Content="Queued"/>
+                                        <ComboBoxItem Content="Running"/><ComboBoxItem Content="Completed"/>
+                                        <ComboBoxItem Content="Failed"/><ComboBoxItem Content="Cancelled"/>
+                                    </ComboBox>
+                                    <TextBlock x:Name="JobsLoadedText" Foreground="#64748B"
+                                               VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <Button Content="Retry" Click="RetryJob_Click"/><Button Content="Cancel" Click="CancelJob_Click"/>
+                                    <Button Content="Open Folder" Click="OpenFolder_Click"/>
+                                    <Button x:Name="DeleteJobsButton" Content="Delete selected"
+                                            IsEnabled="False" Click="DeleteJobs_Click"/>
+                                    <Button Content="Refresh" Click="RefreshJobs_Click"/>
+                                </StackPanel>
+                            </Grid>
+                            <WrapPanel Grid.Row="1" Margin="0,8,0,8">
+                                <Border Style="{StaticResource MetricCard}">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="QUEUE  " Foreground="#94A3B8"/>
+                                        <TextBlock x:Name="QueuedCountText" Text="0" FontWeight="Bold" Foreground="#60A5FA"/></StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource MetricCard}">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="RUNNING  " Foreground="#94A3B8"/>
+                                        <TextBlock x:Name="RunningCountText" Text="0" FontWeight="Bold" Foreground="#4ADE80"/></StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource MetricCard}">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="DONE  " Foreground="#94A3B8"/>
+                                        <TextBlock x:Name="CompletedCountText" Text="0" FontWeight="Bold" Foreground="#D4AF37"/></StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource MetricCard}">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="ISSUES  " Foreground="#94A3B8"/>
+                                        <TextBlock x:Name="IssueCountText" Text="0" FontWeight="Bold" Foreground="#F87171"/></StackPanel>
+                                </Border>
+                            </WrapPanel>
+                            <DataGrid x:Name="JobsGrid" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
+                                      RowHeight="29" ColumnHeaderHeight="33" SelectionMode="Single"
+                                      SelectionChanged="JobsGrid_SelectionChanged"
+                                      ScrollViewer.ScrollChanged="JobsGrid_ScrollChanged">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Width="36">
+                                        <DataGridTemplateColumn.Header>
+                                            <CheckBox x:Name="SelectAllJobsCheckBox" ToolTip="Select all loaded jobs"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                      Checked="SelectAllJobs_Changed" Unchecked="SelectAllJobs_Changed"/>
+                                        </DataGridTemplateColumn.Header>
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                          Checked="JobSelection_Changed" Unchecked="JobSelection_Changed"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Company" Binding="{Binding Company}" Width="120"/>
+                                    <DataGridTextColumn Header="Candidate" Binding="{Binding CandidateFirstName}" Width="82"/>
+                                    <DataGridTextColumn Header="Role" Binding="{Binding Title}" Width="1.3*"/>
+                                    <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="86"/>
+                                    <DataGridTemplateColumn Header="Progress" Width="114">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="4,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="32"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <ProgressBar Value="{Binding Progress, Mode=OneWay}" Maximum="100" Height="7"
+                                                                 VerticalAlignment="Center" Background="#253148" Foreground="#D4AF37"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Progress, StringFormat={}{0}%}"
+                                                               FontSize="10" Foreground="#E2E8F0"
+                                                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Stage" Binding="{Binding Stage}" Width="105"/>
+                                    <DataGridTextColumn Header="Try" Binding="{Binding Attempt}" Width="48"/>
+                                    <DataGridTextColumn Header="Worker" Binding="{Binding Worker}" Width="58"/>
+                                    <DataGridTextColumn Header="Date" Binding="{Binding DateAdded}" Width="118"/>
+                                    <DataGridTextColumn Header="Error" Binding="{Binding Error}" Width="1.2*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock x:Name="ArtifactText" Grid.Row="3" Foreground="#64748B"
+                                       TextTrimming="CharacterEllipsis" Margin="2,6,2,2"/>
+                            <Expander Grid.Row="4" Header="Selected job activity" Foreground="#CBD5E1"
+                                      Background="#0F172A" BorderBrush="#29354A" BorderThickness="1"
+                                      Margin="0,4,0,0" Padding="7">
+                                <ListBox x:Name="HistoryList" Height="105" Background="#0F172A"
+                                         Foreground="#CBD5E1" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
+                            </Expander>
+                        </Grid>
+                    </Border>
+
+                    <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                  Background="#29354A" Cursor="SizeWE" ShowsPreview="True"/>
+
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="5*" MinHeight="270"/>
+                            <RowDefinition Height="6"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Border Background="#0B1120" BorderBrush="#29354A" BorderThickness="1"
+                                CornerRadius="7" ClipToBounds="True">
+                            <Grid>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                                <Border Background="#172033" Padding="11,8">
+                                    <DockPanel>
+                                        <TextBlock x:Name="PreviewTitleText" Text="WORKER 01 · CHATGPT"
+                                                   FontWeight="SemiBold" FontSize="12"/>
+                                        <TextBlock Text="Shared signed-in session" Foreground="#94A3B8"
+                                                   HorizontalAlignment="Right"/>
+                                    </DockPanel>
+                                </Border>
+                                <Grid x:Name="PreviewHost" Grid.Row="1" Background="#0B1120"/>
+                            </Grid>
+                        </Border>
+
+                        <GridSplitter Grid.Row="1" Height="6" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                      Background="#29354A" Cursor="SizeNS" ShowsPreview="True"/>
+
+                        <Border Grid.Row="2" Background="{StaticResource Panel}" BorderBrush="#29354A"
+                                BorderThickness="1" CornerRadius="7" Padding="8">
+                            <Grid>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                                <DockPanel Margin="3,0,3,6">
+                                    <TextBlock Text="BROWSER TABS" FontSize="12" FontWeight="SemiBold" Foreground="#94A3B8"/>
+                                    <TextBlock Text="Each worker is an independent tab; select one to switch the preview"
+                                               Foreground="#64748B" FontSize="10" HorizontalAlignment="Right"/>
+                                </DockPanel>
+                                <ListBox x:Name="WorkerList" Grid.Row="1" Height="104"
+                                         SelectionChanged="WorkerList_SelectionChanged"
+                                         ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal"/>
+                                        </ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="Margin" Value="3"/>
+                                            <Setter Property="Width" Value="116"/>
+                                            <Setter Property="Padding" Value="0"/>
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ListBoxItem">
+                                                        <Border x:Name="SelectionBorder" Background="Transparent"
+                                                                BorderBrush="Transparent" BorderThickness="1" CornerRadius="6">
+                                                            <ContentPresenter/>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="SelectionBorder" Property="BorderBrush" Value="#806B24"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsSelected" Value="True">
+                                                                <Setter TargetName="SelectionBorder" Property="BorderBrush" Value="#D4AF37"/>
+                                                                <Setter TargetName="SelectionBorder" Property="Background" Value="#162033"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border x:Name="WorkerCard" BorderBrush="#29354A"
+                                                    BorderThickness="1" CornerRadius="5" Padding="7">
+                                                <Border.ToolTip>
+                                                    <StackPanel MaxWidth="360">
+                                                        <TextBlock Text="{Binding Name}" FontWeight="Bold"/>
+                                                        <TextBlock Text="{Binding Stage}" TextWrapping="Wrap" Margin="0,4"/>
+                                                        <TextBlock Text="{Binding Url}" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                                                    </StackPanel>
+                                                </Border.ToolTip>
+                                                <Grid>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+                                                    </Grid.RowDefinitions>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Ellipse Width="7" Height="7" Fill="{Binding StatusColor}"
+                                                                 Margin="0,3,5,0" VerticalAlignment="Top"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold"
+                                                                   FontSize="10" TextTrimming="CharacterEllipsis"/>
+                                                    </Grid>
+                                                    <StackPanel Grid.Row="1" Margin="0,4,0,3">
+                                                        <TextBlock Text="{Binding StateText}" Foreground="{Binding StatusColor}"
+                                                                   FontSize="9" FontWeight="Bold"/>
+                                                        <TextBlock Text="{Binding Stage}" Foreground="#94A3B8" FontSize="9"
+                                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Stage}"/>
+                                                    </StackPanel>
+                                                    <TextBox Grid.Row="2"
+                                                             Text="{Binding Url, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                             Tag="{Binding Number}" KeyDown="WorkerUrl_KeyDown" FontSize="9"
+                                                             Padding="4,3" Background="#0B1120" Foreground="#E2E8F0"
+                                                             ToolTip="Edit this worker URL and press Enter">
+                                                        <TextBox.Style>
+                                                            <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                                                                <Setter Property="BorderBrush" Value="#334155"/>
+                                                                <Style.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter Property="BorderBrush" Value="#D4AF37"/>
+                                                                    </Trigger>
+                                                                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                                                        <Setter Property="BorderBrush" Value="#F6E27A"/>
+                                                                    </Trigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBox.Style>
+                                                    </TextBox>
+                                                </Grid>
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="{StaticResource Raised}"/>
+                                                        <Style.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter Property="Background" Value="#1C2840"/>
+                                                            </Trigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Search">
+                <Grid Margin="18">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="14"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Border Background="{StaticResource Panel}" BorderBrush="#29354A"
+                            BorderThickness="1" CornerRadius="7" Padding="18">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="SEARCH SAVED RESUMES" FontSize="17"
+                                       FontWeight="SemiBold" Foreground="#F6E27A"/>
+                            <TextBlock Grid.Row="1" Margin="0,5,0,12" Foreground="#94A3B8"
+                                       Text="Enter one or more fields. Space-separated words must all match."/>
+                            <Grid Grid.Row="2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <Label Content="Job description"/>
+                                    <TextBox x:Name="SearchJobDescriptionTextBox"
+                                             KeyDown="SearchInput_KeyDown"
+                                             ToolTip="Search words contained in the saved job description."/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <Label Content="Company"/>
+                                    <TextBox x:Name="SearchCompanyTextBox"
+                                             KeyDown="SearchInput_KeyDown"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="4">
+                                    <Label Content="Title"/>
+                                    <TextBox x:Name="SearchTitleTextBox"
+                                             KeyDown="SearchInput_KeyDown"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Bottom">
+                                    <Button x:Name="SearchJobsButton" Style="{StaticResource PrimaryButton}"
+                                            Content="Search" Click="SearchJobs_Click"/>
+                                    <Button Content="Clear" Click="ClearSearch_Click"/>
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="2" Background="{StaticResource Panel}" BorderBrush="#29354A"
+                            BorderThickness="1" CornerRadius="7" Padding="12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <DockPanel Margin="2,0,2,9">
+                                <TextBlock Text="RESULTS" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="#94A3B8"/>
+                                <TextBlock x:Name="SearchResultsText" HorizontalAlignment="Right"
+                                           Foreground="#64748B"
+                                           Text="Enter search terms above."/>
+                            </DockPanel>
+                            <DataGrid x:Name="SearchResultsGrid" Grid.Row="1" AutoGenerateColumns="False"
+                                      IsReadOnly="True" SelectionMode="Single">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Company" Binding="{Binding Company}" Width="150"/>
+                                    <DataGridTextColumn Header="Candidate" Binding="{Binding LegalName}" Width="125"/>
+                                    <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="*"/>
+                                    <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="95"/>
+                                    <DataGridTextColumn Header="Date" Binding="{Binding DateAdded}" Width="130"/>
+                                    <DataGridTemplateColumn Header="Actions" Width="225">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Button Content="Copy" Padding="10,4"
+                                                            Tag="{Binding}" Click="CopySearchResult_Click"
+                                                            ToolTip="Copy company, job description, and resume content"/>
+                                                    <Button Content="Open resume" Padding="10,4"
+                                                            Tag="{Binding}" Click="OpenSearchResume_Click"
+                                                            IsEnabled="{Binding HasArtifact}"
+                                                            ToolTip="Open the generated PDF"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Manual Input">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                    <Grid Margin="18" MaxWidth="1320" HorizontalAlignment="Left">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="640"/>
+                            <ColumnDefinition Width="18"/>
+                            <ColumnDefinition Width="640"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Background="{StaticResource Panel}" BorderBrush="#29354A"
+                                BorderThickness="1" CornerRadius="7" Padding="18">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="CREATE FROM JOB DESCRIPTION" FontSize="17"
+                                           FontWeight="SemiBold" Foreground="#F6E27A"/>
+                                <TextBlock Grid.Row="1" Margin="0,5,0,12" Foreground="#94A3B8"
+                                           TextWrapping="Wrap"
+                                           Text="Queue a job from text you paste here. One available browser tab will send it to ChatGPT and generate DOCX/PDF files."/>
+                                <Grid Grid.Row="2" Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/><ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/><ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <Label Content="Legal Name"/>
+                                        <TextBox x:Name="ManualJdLegalNameTextBox" MaxLength="160"
+                                                 ToolTip="Must match a Legal Name configured in Settings."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <Label Content="Company"/>
+                                        <TextBox x:Name="ManualJdCompanyTextBox" MaxLength="80"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <Label Content="Role"/>
+                                        <TextBox x:Name="ManualJdTitleTextBox" MaxLength="160"/>
+                                    </StackPanel>
+                                </Grid>
+                                <StackPanel Grid.Row="3" Margin="0,0,0,8">
+                                    <Label Content="Job URL (optional)"/>
+                                    <TextBox x:Name="ManualJdUrlTextBox"
+                                             ToolTip="Leave blank for a local manual-submission URL."/>
+                                </StackPanel>
+                                <Label Grid.Row="4" Content="Job description"/>
+                                <TextBlock Grid.Row="5" Foreground="#64748B" FontSize="10" Margin="0,0,0,5"
+                                           Text="Minimum 200 characters"/>
+                                <TextBox x:Name="ManualJobDescriptionTextBox" Grid.Row="6"
+                                         MinHeight="300" MaxLength="200000" AcceptsReturn="True"
+                                         TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                         HorizontalScrollBarVisibility="Disabled"/>
+                                <DockPanel Grid.Row="7" Margin="0,12,0,0">
+                                    <Button x:Name="QueueManualJdButton" DockPanel.Dock="Left"
+                                            Style="{StaticResource PrimaryButton}"
+                                            Content="Queue job description"
+                                            Click="QueueManualJd_Click"/>
+                                    <TextBlock x:Name="ManualJdResultText" VerticalAlignment="Center"
+                                               Foreground="#94A3B8" TextWrapping="Wrap"/>
+                                </DockPanel>
+                            </Grid>
+                        </Border>
+
+                        <Border Grid.Column="2" Background="{StaticResource Panel}" BorderBrush="#29354A"
+                                BorderThickness="1" CornerRadius="7" Padding="18">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="CREATE FROM RESUME JSON" FontSize="17"
+                                           FontWeight="SemiBold" Foreground="#F6E27A"/>
+                                <TextBlock Grid.Row="1" Margin="0,5,0,12" Foreground="#94A3B8"
+                                           TextWrapping="Wrap"
+                                           Text="Paste complete resume JSON. It is validated locally, skips ChatGPT, and uses a worker slot to generate DOCX/PDF files."/>
+                                <Grid Grid.Row="2" Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/><ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <Label Content="Company (optional)"/>
+                                        <TextBox x:Name="ManualJsonCompanyTextBox" MaxLength="80"
+                                                 ToolTip="JSON extraction_context.jd_company takes priority; otherwise this value or the first experience company is used."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <Label Content="Role (optional)"/>
+                                        <TextBox x:Name="ManualJsonTitleTextBox" MaxLength="160"
+                                                 ToolTip="JSON extraction_context.jd_role takes priority; otherwise this value, resume title, or first experience role is used."/>
+                                    </StackPanel>
+                                </Grid>
+                                <Label Grid.Row="3" Content="Resume JSON"/>
+                                <TextBlock Grid.Row="4" Foreground="#64748B" FontSize="10" Margin="0,0,0,5"
+                                           Text="Accepts a plain JSON object or a fenced JSON code block"/>
+                                <TextBox x:Name="ManualResumeJsonTextBox" Grid.Row="5"
+                                         MinHeight="386" AcceptsReturn="True" AcceptsTab="True"
+                                         TextWrapping="NoWrap" FontFamily="Consolas"
+                                         VerticalScrollBarVisibility="Auto"
+                                         HorizontalScrollBarVisibility="Auto"/>
+                                <DockPanel Grid.Row="6" Margin="0,12,0,0">
+                                    <Button x:Name="GenerateManualJsonButton" DockPanel.Dock="Left"
+                                            Style="{StaticResource PrimaryButton}"
+                                            Content="Generate from JSON"
+                                            Click="GenerateManualJson_Click"/>
+                                    <TextBlock x:Name="ManualJsonResultText" VerticalAlignment="Center"
+                                               Foreground="#94A3B8" TextWrapping="Wrap"/>
+                                </DockPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Settings">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid Margin="22" MaxWidth="1040" HorizontalAlignment="Left">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="620"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.ColumnSpan="3" Text="Runtime settings" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,18"/>
+                        <Label Grid.Row="1" Content="Candidate projects"/>
+                        <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,10">
+                            <TextBlock Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,7"
+                                       Text="Add one card per candidate. Each Legal Name has its own ChatGPT project and resume output folder."/>
+                            <ListBox x:Name="CandidateProjectsGrid" MinHeight="160" MaxHeight="430"
+                                     Background="#111827" BorderBrush="#334155" BorderThickness="1"
+                                     Padding="6" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#172033" BorderBrush="#334155"
+                                                BorderThickness="1" CornerRadius="5" Padding="10">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <TextBlock Text="Legal Name" Foreground="#CBD5E1" FontWeight="SemiBold"/>
+                                                <TextBox Grid.Row="1" Margin="0,4,0,9"
+                                                         Text="{Binding LegalName, UpdateSourceTrigger=PropertyChanged}"
+                                                         ToolTip="Must match the Legal Name saved in Rorex."/>
+                                                <TextBlock Grid.Row="2" Text="ChatGPT project URL"
+                                                           Foreground="#CBD5E1" FontWeight="SemiBold"/>
+                                                <TextBox Grid.Row="3" Margin="0,4,0,9"
+                                                         Text="{Binding ChatGptProjectUrl, UpdateSourceTrigger=PropertyChanged}"
+                                                         ToolTip="Paste the full https://chatgpt.com project URL."/>
+                                                <TextBlock Grid.Row="4" Text="Resume output folder"
+                                                           Foreground="#CBD5E1" FontWeight="SemiBold"/>
+                                                <Grid Grid.Row="5" Margin="0,4,0,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBox Text="{Binding ArtifactDirectory, UpdateSourceTrigger=PropertyChanged}"
+                                                             ToolTip="DOCX and PDF resumes for this candidate are saved here."/>
+                                                    <Button Grid.Column="1" Content="Browse…"
+                                                            Margin="8,0,0,0"
+                                                            Click="BrowseCandidateOutput_Click"/>
+                                                </Grid>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
+                                <Button Content="Add candidate" Click="AddCandidateProject_Click"/>
+                                <Button Content="Remove selected" Click="RemoveCandidateProject_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <Label Grid.Row="2" Content="Default output folder"/><TextBox x:Name="OutputFolderTextBox" Grid.Row="2" Grid.Column="1" Margin="0,5"/>
+                        <Button Grid.Row="2" Grid.Column="2" Content="Browse…" Click="BrowseOutput_Click" Margin="8,5,0,5"/>
+                        <Label Grid.Row="3" Content="Output confirmation"/>
+                        <CheckBox x:Name="OutputConfirmedCheckBox" Grid.Row="3" Grid.Column="1" Margin="0,9" Foreground="#E5E7EB"
+                                  Content="I confirm the resume and screenshot folders are writable."/>
+                        <Label Grid.Row="4" Content="Simultaneous resumes (1–10)"/>
+                        <TextBox x:Name="WorkerCountTextBox" Grid.Row="4" Grid.Column="1" Width="100" HorizontalAlignment="Left"
+                                 Margin="0,5" ToolTip="Creates one browser worker per simultaneous resume. For example, 5 prepares up to 5 resumes at once."/>
+                        <Label Grid.Row="5" Content="Maximum attempts"/>
+                        <TextBox x:Name="MaxAttemptsTextBox" Grid.Row="5" Grid.Column="1" Width="100" HorizontalAlignment="Left" Margin="0,5"/>
+                        <Label Grid.Row="6" Content="Worker timeout (seconds)"/>
+                        <TextBox x:Name="WorkerTimeoutTextBox" Grid.Row="6" Grid.Column="1" Width="100" HorizontalAlignment="Left" Margin="0,5"/>
+                        <Label Grid.Row="7" Content="Poll interval (seconds)"/>
+                        <TextBox x:Name="PollIntervalTextBox" Grid.Row="7" Grid.Column="1" Width="100" HorizontalAlignment="Left" Margin="0,5"/>
+                        <Label Grid.Row="8" Content="Retry base / maximum (seconds)"/>
+                        <StackPanel Grid.Row="8" Grid.Column="1" Orientation="Horizontal" Margin="0,5">
+                            <TextBox x:Name="RetryBaseTextBox" Width="100"/><TextBlock Text="/" Margin="10,5" Foreground="#64748B"/>
+                            <TextBox x:Name="RetryMaximumTextBox" Width="100"/>
+                        </StackPanel>
+                        <Label Grid.Row="9" Content="LibreOffice executable (optional)"/>
+                        <TextBox x:Name="LibreOfficeTextBox" Grid.Row="9" Grid.Column="1" Margin="0,5"/>
+                        <Button Grid.Row="9" Grid.Column="2" Content="Browse…" Click="BrowseLibreOffice_Click" Margin="8,5,0,5"/>
+                        <Label Grid.Row="10" Content="Submission screenshot folder"/>
+                        <TextBox x:Name="ScreenshotFolderTextBox" Grid.Row="10" Grid.Column="1" Margin="0,5"
+                                 ToolTip="The browser extension saves successful-application screenshots here through the local API."/>
+                        <Button Grid.Row="10" Grid.Column="2" Content="Browse…" Click="BrowseScreenshotFolder_Click" Margin="8,5,0,5"/>
+                        <TextBlock Grid.Row="11" Grid.ColumnSpan="3" Text="ChatGPT proxy" FontSize="18"
+                                   FontWeight="SemiBold" Margin="0,22,0,8"/>
+                        <Label Grid.Row="12" Content="Use global proxy"/>
+                        <CheckBox x:Name="ProxyEnabledCheckBox" Grid.Row="12" Grid.Column="1" Margin="0,9"
+                                  Foreground="#E5E7EB" Content="Route every ChatGPT browser worker through this proxy."/>
+                        <Label Grid.Row="13" Content="Proxy scheme"/>
+                        <ComboBox x:Name="ProxySchemeCombo" Grid.Row="13" Grid.Column="1" Width="120"
+                                  HorizontalAlignment="Left" Margin="0,5">
+                            <ComboBoxItem Content="http" IsSelected="True"/>
+                            <ComboBoxItem Content="https"/>
+                        </ComboBox>
+                        <Label Grid.Row="14" Content="Proxy host / port"/>
+                        <StackPanel Grid.Row="14" Grid.Column="1" Orientation="Horizontal" Margin="0,5">
+                            <TextBox x:Name="ProxyHostTextBox" Width="350" ToolTip="DNS name or IP address only"/>
+                            <TextBlock Text=":" Margin="8,5" Foreground="#64748B"/>
+                            <TextBox x:Name="ProxyPortTextBox" Width="100" Text="8080"/>
+                        </StackPanel>
+                        <Label Grid.Row="15" Content="Bypass list"/>
+                        <TextBox x:Name="ProxyBypassTextBox" Grid.Row="15" Grid.Column="1" Margin="0,5"
+                                 ToolTip="Semicolon- or comma-separated hosts. Local API addresses are bypassed by default."/>
+                        <Label Grid.Row="16" Content="Proxy username (optional)"/>
+                        <TextBox x:Name="ProxyUserNameTextBox" Grid.Row="16" Grid.Column="1" Margin="0,5"/>
+                        <Label Grid.Row="17" Content="Proxy password"/>
+                        <PasswordBox x:Name="ProxyPasswordBox" Grid.Row="17" Grid.Column="1" Margin="0,5"
+                                     Background="#0F172A" Foreground="#F8FAFC" BorderBrush="#334155" Padding="8,6"
+                                     ToolTip="Leave blank to keep the currently saved password for the same username."/>
+                        <TextBlock Grid.Row="18" Grid.Column="1" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,6,0,0"
+                                   Text="Credentials are encrypted with Windows DPAPI and never stored in settings or browser command-line arguments. HTTP/HTTPS proxies only."/>
+                        <StackPanel Grid.Row="19" Grid.Column="1" Margin="0,20,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource PrimaryButton}" Content="Save &amp; restart service" Click="SaveSettings_Click"/>
+                                <Button x:Name="TestProxyButton" Content="Test proxy" Click="TestProxy_Click"/>
+                                <TextBlock x:Name="SettingsResultText" VerticalAlignment="Center" Foreground="#94A3B8" Margin="8,0,0,0"/>
+                            </StackPanel>
+                            <TextBlock x:Name="ProxyTestResultText" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>

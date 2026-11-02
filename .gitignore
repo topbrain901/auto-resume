@@ -1,0 +1,73 @@
+# .NET build output
+[Bb]in/
+[Oo]bj/
+[Pp]ublish/
+[Rr]elease/
+/artifacts/
+/dist/
+/.build-check/
+/.proxy-probe-validation/
+
+# Visual Studio and IDE files
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.rsuser
+_ReSharper*/
+*.DotSettings.user
+
+# Test results and code coverage
+[Tt]est[Rr]esult*/
+[Tt]est[Rr]esults/
+coverage/
+coverage.*
+*.coverage
+*.coveragexml
+
+# NuGet generated files and packages
+packages/
+*.nupkg
+*.snupkg
+project.lock.json
+
+# Local application data and databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+
+# Local configuration, environment files, and secrets
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.*.local.json
+secrets.json
+*.pfx
+*.p12
+*.key
+
+# Logs, temporary files, and crash dumps
+*.log
+*.tmp
+*.temp
+*.bak
+*.dmp
+*.stackdump
+~$*
+
+# Generated release archives
+*.zip
+
+# Operating-system metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/

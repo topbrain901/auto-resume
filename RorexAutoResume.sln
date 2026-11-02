@@ -1,0 +1,50 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{53A37055-46EF-4BB7-A0F0-C67234DACB9F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RorexAutoResume.App", "src\RorexAutoResume.App\RorexAutoResume.App.csproj", "{6F6E35DB-3016-4510-8406-25524EDB90B8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RorexAutoResume.Core", "src\RorexAutoResume.Core\RorexAutoResume.Core.csproj", "{4FA4F326-4224-4E28-BA5B-25C5668AE80B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RorexAutoResume.Infrastructure", "src\RorexAutoResume.Infrastructure\RorexAutoResume.Infrastructure.csproj", "{0AABCB7E-C81E-433D-81C0-9AD89FF62D51}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{DF24BDD9-EDBC-480B-AE88-320DCC5382BC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RorexAutoResume.Tests", "tests\RorexAutoResume.Tests\RorexAutoResume.Tests.csproj", "{7710765B-0813-41D7-BFD7-0FB896C0065A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6F6E35DB-3016-4510-8406-25524EDB90B8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6F6E35DB-3016-4510-8406-25524EDB90B8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6F6E35DB-3016-4510-8406-25524EDB90B8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6F6E35DB-3016-4510-8406-25524EDB90B8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4FA4F326-4224-4E28-BA5B-25C5668AE80B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4FA4F326-4224-4E28-BA5B-25C5668AE80B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4FA4F326-4224-4E28-BA5B-25C5668AE80B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4FA4F326-4224-4E28-BA5B-25C5668AE80B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0AABCB7E-C81E-433D-81C0-9AD89FF62D51}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0AABCB7E-C81E-433D-81C0-9AD89FF62D51}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0AABCB7E-C81E-433D-81C0-9AD89FF62D51}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0AABCB7E-C81E-433D-81C0-9AD89FF62D51}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7710765B-0813-41D7-BFD7-0FB896C0065A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7710765B-0813-41D7-BFD7-0FB896C0065A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7710765B-0813-41D7-BFD7-0FB896C0065A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7710765B-0813-41D7-BFD7-0FB896C0065A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{6F6E35DB-3016-4510-8406-25524EDB90B8} = {53A37055-46EF-4BB7-A0F0-C67234DACB9F}
+		{4FA4F326-4224-4E28-BA5B-25C5668AE80B} = {53A37055-46EF-4BB7-A0F0-C67234DACB9F}
+		{0AABCB7E-C81E-433D-81C0-9AD89FF62D51} = {53A37055-46EF-4BB7-A0F0-C67234DACB9F}
+		{7710765B-0813-41D7-BFD7-0FB896C0065A} = {DF24BDD9-EDBC-480B-AE88-320DCC5382BC}
+	EndGlobalSection
+EndGlobal
