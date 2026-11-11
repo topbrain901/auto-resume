@@ -102,6 +102,8 @@ public sealed class ArtifactPipelineTests
             Assert.Contains("<w:tab", documentXml);
             Assert.DoesNotContain("[Professional title]", documentXml);
             Assert.DoesNotContain("[bullet]", documentXml);
+            Assert.DoesNotContain("Principal Engineer", documentXml);
+            Assert.DoesNotContain("C# | SQLite", documentXml);
         }
 
         Assert.Equal(InfrastructureTestData.PdfBytes, await File.ReadAllBytesAsync(result.Pdf.FullPath));
@@ -110,6 +112,13 @@ public sealed class ArtifactPipelineTests
         Assert.Equal(64, result.Pdf.Sha256.Length);
         Assert.Contains("Ada &lt;Admin&gt;", callback.Html);
         Assert.DoesNotContain("Ada <Admin>", callback.Html);
+        Assert.Contains("h1{text-align:center;font-size:20pt;color:#168fff", callback.Html);
+        Assert.Contains("border-bottom:1px solid #168fff", callback.Html);
+        Assert.Contains("<h2>Core Technical Skills</h2>", callback.Html);
+        Assert.Contains("<a href=\"mailto:ada@example.test\">ada@example.test</a>", callback.Html);
+        Assert.Contains("Engineer &nbsp;|&nbsp; Example Corp", callback.Html);
+        Assert.DoesNotContain("Principal Engineer", callback.Html);
+        Assert.DoesNotContain("C# | SQLite", callback.Html);
 
         var fileName = Path.GetFileName(result.DocxPath);
         Assert.Equal("Acme-Corp_CON-Platform-Lead_Ada -Admin.docx", fileName);

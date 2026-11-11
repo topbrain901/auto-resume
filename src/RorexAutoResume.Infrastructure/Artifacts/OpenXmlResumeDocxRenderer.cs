@@ -70,11 +70,6 @@ public sealed class OpenXmlResumeDocxRenderer : IResumeDocxRenderer
         Body body,
         ResumeDocument resume)
     {
-        var titleLine = string.Join(
-            " | ",
-            new[] { resume.Title, resume.HeadlineStack }
-                .Where(value => !string.IsNullOrWhiteSpace(value)));
-
         var name = CreateParagraph(
             alignment: JustificationValues.Center,
             after: 0,
@@ -85,15 +80,6 @@ public sealed class OpenXmlResumeDocxRenderer : IResumeDocxRenderer
             size: "32",
             color: AccentColor));
         body.Append(name);
-
-        if (!string.IsNullOrWhiteSpace(titleLine))
-        {
-            body.Append(CreateTextParagraph(
-                RemoveBoldMarkers(titleLine),
-                bold: true,
-                alignment: JustificationValues.Center,
-                after: 20));
-        }
 
         if (!string.IsNullOrWhiteSpace(resume.Contact))
         {
@@ -507,9 +493,6 @@ public sealed class OpenXmlResumeDocxRenderer : IResumeDocxRenderer
     private static bool LooksLikeEmailAddress(string value) =>
         value.Contains('@', StringComparison.Ordinal)
         && !value.Any(char.IsWhiteSpace);
-
-    private static string RemoveBoldMarkers(string value) =>
-        value.Replace("**", string.Empty, StringComparison.Ordinal);
 
     private static SectionProperties CreateDefaultSectionProperties() =>
         new(

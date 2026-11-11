@@ -474,18 +474,18 @@ internal static class ResumeHtmlRenderer
             """
             <!doctype html><html><head><meta charset="utf-8"><style>
             @page{size:letter;margin:.5in}body{font-family:Calibri,Arial,sans-serif;font-size:10.5pt;line-height:1.2;color:#111}
-            h1{text-align:center;font-size:16pt;margin:0} .contact,.headline{text-align:center;margin:2px 0}
-            h2{text-transform:uppercase;font-size:11pt;margin:11px 0 4px}p{margin:0 0 4px}ul{margin:2px 0 5px;padding-left:20px}
-            .role{font-weight:700;margin-top:7px}.label{font-weight:700}
+            h1{text-align:center;font-size:20pt;color:#168fff;margin:0}
+            .contact{text-align:center;color:#444;margin:2px 0 8px}.contact a{color:#168fff;text-decoration:underline}
+            h2{text-transform:uppercase;font-size:11pt;color:#168fff;border-bottom:1px solid #168fff;margin:9px 0 4px;padding-bottom:2px}
+            p{margin:0 0 4px}ul{margin:2px 0 5px;padding-left:20px}
+            .role{display:flex;justify-content:space-between;gap:16px;font-weight:700;margin-top:7px}
+            .dates{white-space:nowrap;font-weight:400}.label{font-weight:700}
             </style></head><body>
             """);
         builder.Append("<h1>").Append(Encode(value.Name)).Append("</h1>");
-        builder.Append("<p class=\"headline\">")
-            .Append(Encode(string.Join(" | ", new[] { value.Title, value.HeadlineStack }.Where(text => text.Length > 0))))
-            .Append("</p>");
         if (value.Contact.Length > 0)
         {
-            builder.Append("<p class=\"contact\">").Append(Encode(value.Contact)).Append("</p>");
+            builder.Append("<p class=\"contact\">").Append(Contact(value.Contact)).Append("</p>");
         }
 
         if (value.Summary.Count > 0)
@@ -496,7 +496,7 @@ internal static class ResumeHtmlRenderer
 
         if (value.CoreSkills.Count > 0)
         {
-            builder.Append("<h2>Skills</h2>");
+            builder.Append("<h2>Core Technical Skills</h2>");
             foreach (var skill in value.CoreSkills)
             {
                 builder.Append("<p><strong>").Append(Encode(skill.Category))
@@ -509,14 +509,23 @@ internal static class ResumeHtmlRenderer
             builder.Append("<h2>Work Experience</h2>");
             foreach (var job in value.Experience)
             {
-                builder.Append("<p class=\"role\">").Append(Encode(job.DisplayRole)).Append("</p>");
-                var company = job.CompanyLine.Length > 0
-                    ? job.CompanyLine
-                    : string.Join(" | ", new[] { job.Company, job.Location, job.Dates }.Where(text => text.Length > 0));
-                if (company.Length > 0)
+                var role = job.DisplayRole.Length > 0 ? job.DisplayRole : job.Role;
+                var company = job.Company.Length > 0 ? job.Company : job.CompanyLine;
+                var heading = new[] { role, company }
+                    .Where(text => text.Length > 0)
+                    .Select(Encode);
+                builder.Append("<p class=\"role\"><span>")
+                    .Append(string.Join(" &nbsp;|&nbsp; ", heading));
+                if (job.Company.Length > 0 && job.Location.Length > 0)
                 {
-                    builder.Append("<p>").Append(Encode(company)).Append("</p>");
+                    builder.Append(" — ").Append(Encode(job.Location));
                 }
+                builder.Append("</span>");
+                if (job.Dates.Length > 0)
+                {
+                    builder.Append("<span class=\"dates\">").Append(Encode(job.Dates)).Append("</span>");
+                }
+                builder.Append("</p>");
 
                 AddLabeled(builder, "Role Summary:", job.RoleDescription);
                 AddLabeled(builder, "Technologies:", job.Technologies);
@@ -547,6 +556,17 @@ internal static class ResumeHtmlRenderer
         }
 
         return builder.Append("</body></html>").ToString();
+    }
+
+    private static string Contact(string value)
+    {
+        var parts = value.Split(
+            '|',
+            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return string.Join(" | ", parts.Select(part =>
+            part.Contains('@', StringComparison.Ordinal) && !part.Any(char.IsWhiteSpace)
+                ? $"<a href=\"mailto:{Encode(part)}\">{Encode(part)}</a>"
+                : Encode(part)));
     }
 
     private static void AddLabeled(StringBuilder builder, string label, string value)
