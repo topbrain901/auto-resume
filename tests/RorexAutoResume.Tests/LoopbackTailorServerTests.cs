@@ -368,6 +368,8 @@ public sealed class LoopbackTailorServerTests
 
         public bool IsRunning => true;
 
+        public int WorkerCount => 1;
+
         public Task StartAsync(CancellationToken cancellationToken = default) =>
             Task.CompletedTask;
 

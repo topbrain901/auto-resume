@@ -186,7 +186,8 @@ public sealed partial class LoopbackTailorServer : IAsyncDisposable
             ok = true,
             ready = _dispatcher.IsRunning,
             service = "Rorex Auto Resume",
-            status = _dispatcher.IsRunning ? "ready" : "starting"
+            status = _dispatcher.IsRunning ? "ready" : "starting",
+            workers = _dispatcher.WorkerCount
         }));
 
         application.MapPost("/tailor", (Delegate)SubmitAsync);

@@ -11,6 +11,12 @@ namespace RorexAutoResume.Infrastructure.Dispatching;
 public interface IJobDispatcher
 {
     bool IsRunning { get; }
+
+    /// <summary>
+    /// How many resumes can be generated at the same time. Callers use this
+    /// to keep that many jobs queued while they do other work.
+    /// </summary>
+    int WorkerCount { get; }
     Task StartAsync(CancellationToken cancellationToken = default);
     Task StopAsync(CancellationToken cancellationToken = default);
     ValueTask EnqueueAsync(Guid jobId, CancellationToken cancellationToken = default);
@@ -96,6 +102,8 @@ public sealed class JobDispatcher : IJobDispatcher, IAsyncDisposable
     }
 
     public bool IsRunning => _lifetime is { IsCancellationRequested: false };
+
+    public int WorkerCount => _workers.Count;
 
     public event EventHandler<Guid>? JobChanged;
 
