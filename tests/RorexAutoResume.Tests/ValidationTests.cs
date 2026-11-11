@@ -42,6 +42,38 @@ public sealed class SubmitTailorJobRequestValidatorTests
     }
 
     [Fact]
+    public void Validate_PreservesTrimmedJobMetadata()
+    {
+        var request = ValidRequest() with
+        {
+            JobMetadata = new Dictionary<string, string>
+            {
+                [" workplace "] = " Remote ",
+                ["skills"] = " C#, Azure "
+            }
+        };
+
+        var result = _validator.Validate(request);
+        var input = _validator.ToInput(request);
+
+        Assert.True(result.IsValid);
+        Assert.Equal("Remote", input.Metadata!["workplace"]);
+        Assert.Equal("C#, Azure", input.Metadata["skills"]);
+    }
+
+    [Fact]
+    public void Validate_RejectsOversizedJobMetadata()
+    {
+        var request = ValidRequest() with
+        {
+            JobMetadata = Enumerable.Range(0, SubmitTailorJobRequestValidator.JobMetadataMaximumFields + 1)
+                .ToDictionary(index => $"field-{index}", _ => "value")
+        };
+
+        AssertError(_validator.Validate(request).Errors, "jobMetadata", "too_many_fields");
+    }
+
+    [Fact]
     public void Validate_NormalizesCanonicalClientInstanceIdAndRejectsInvalidValues()
     {
         var clientInstanceId = Guid.NewGuid().ToString("D");

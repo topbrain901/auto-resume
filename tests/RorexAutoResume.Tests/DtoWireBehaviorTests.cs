@@ -138,7 +138,8 @@ public sealed class DtoWireBehaviorTests
             JobUrl = "https://example.test/job",
             Company = "Example",
             Title = "Engineer",
-            JobDescription = "Description"
+            JobDescription = "Description",
+            JobMetadata = new Dictionary<string, string> { ["workplace"] = "Remote" }
         };
         var cancel = new CancelTailorJobRequest { Reason = null };
 
@@ -148,6 +149,7 @@ public sealed class DtoWireBehaviorTests
         Assert.Contains("\"jobUrl\":", submitJson);
         Assert.Contains("\"legalName\":", submitJson);
         Assert.Contains("\"jobDescription\":", submitJson);
+        Assert.Contains("\"jobMetadata\":", submitJson);
         Assert.DoesNotContain("\"JobUrl\":", submitJson);
         Assert.Equal("""{"reason":null}""", cancelJson);
     }

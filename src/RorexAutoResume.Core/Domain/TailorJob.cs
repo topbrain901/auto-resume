@@ -59,7 +59,8 @@ public sealed record TailorJobInput(
     string Title,
     string JobDescription,
     string ClientInstanceId = "",
-    string LegalName = "");
+    string LegalName = "",
+    IReadOnlyDictionary<string, string>? Metadata = null);
 
 public sealed record TailorArtifact(
     string FileName,

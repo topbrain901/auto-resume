@@ -45,6 +45,9 @@ public sealed class SubmitTailorJobRequestValidator : IValidator<SubmitTailorJob
     public const int TitleMaximumLength = 160;
     public const int JobDescriptionMinimumLength = 200;
     public const int JobDescriptionMaximumLength = 200_000;
+    public const int JobMetadataMaximumFields = 40;
+    public const int JobMetadataKeyMaximumLength = 80;
+    public const int JobMetadataValueMaximumLength = 2_000;
 
     public ValidationResult Validate(SubmitTailorJobRequest value)
     {
@@ -106,6 +109,28 @@ public sealed class SubmitTailorJobRequestValidator : IValidator<SubmitTailorJob
                 $"The job description must be {JobDescriptionMaximumLength} characters or fewer."));
         }
 
+        var metadata = value.JobMetadata ?? new Dictionary<string, string>();
+        if (metadata.Count > JobMetadataMaximumFields)
+        {
+            errors.Add(new(
+                "jobMetadata",
+                "too_many_fields",
+                $"Job metadata cannot contain more than {JobMetadataMaximumFields} fields."));
+        }
+        foreach (var (key, metadataValue) in metadata)
+        {
+            if (string.IsNullOrWhiteSpace(key) || key.Trim().Length > JobMetadataKeyMaximumLength)
+            {
+                errors.Add(new("jobMetadata", "invalid_key", $"Job metadata keys must be 1-{JobMetadataKeyMaximumLength} characters."));
+                break;
+            }
+            if ((metadataValue?.Trim().Length ?? 0) > JobMetadataValueMaximumLength)
+            {
+                errors.Add(new("jobMetadata", "value_too_long", $"Job metadata values must be {JobMetadataValueMaximumLength} characters or fewer."));
+                break;
+            }
+        }
+
         return ValidationResult.FromErrors(errors);
     }
 
@@ -127,7 +152,14 @@ public sealed class SubmitTailorJobRequestValidator : IValidator<SubmitTailorJob
             string.IsNullOrWhiteSpace(value.ClientInstanceId)
                 ? string.Empty
                 : Guid.ParseExact(value.ClientInstanceId.Trim(), "D").ToString("D"),
-            value.LegalName.Trim());
+            value.LegalName.Trim(),
+            (value.JobMetadata ?? new Dictionary<string, string>())
+                .Where(pair => !string.IsNullOrWhiteSpace(pair.Key) && !string.IsNullOrWhiteSpace(pair.Value))
+                .GroupBy(pair => pair.Key.Trim(), StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(
+                    group => group.Key,
+                    group => group.Last().Value.Trim(),
+                    StringComparer.OrdinalIgnoreCase));
     }
 
     private static void ValidateRequiredLength(

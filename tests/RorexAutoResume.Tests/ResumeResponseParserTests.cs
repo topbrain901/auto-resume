@@ -148,6 +148,97 @@ public sealed class ResumeResponseParserTests
     }
 
     [Fact]
+    public void TryParse_NormalizesLegacyChatGptResumeAliases()
+    {
+        const string response =
+            """
+            {
+              "name": "Hunter Galarneau",
+              "email": "hunter@example.com",
+              "phone": "+1 (850) 359-9907",
+              "location": "Zephyrhills, FL 33541",
+              "summary": "Software engineer with over 10 years of experience.",
+              "subtitle": "",
+              "technicalskills": {
+                "Languages": "TypeScript, JavaScript, Python",
+                "Cloud & Messaging": "AWS Lambda, Amazon SQS"
+              },
+              "experience": [
+                {
+                  "company": "UJET",
+                  "location": "San Francisco, CA (Remote)",
+                  "title": "Lead Software Engineer, CRM Integrations",
+                  "dates": "02/2023 - 09/2026",
+                  "bullets": ["Led CRM integration delivery."],
+                  "impact": ""
+                }
+              ],
+              "education": [
+                {
+                  "degree": "Bachelor of Science in Computer Science",
+                  "school": "University of Florida",
+                  "location": "Gainesville, FL",
+                  "dates": "2011 - 2015"
+                }
+              ]
+            }
+            """;
+
+        var document = _parser.Parse(response);
+
+        Assert.Equal(
+            "hunter@example.com | +1 (850) 359-9907 | Zephyrhills, FL 33541",
+            document.Contact);
+        Assert.Equal("Lead Software Engineer, CRM Integrations", document.Title);
+        Assert.Equal("Lead Software Engineer, CRM Integrations", Assert.Single(document.Experience).Role);
+        Assert.Equal("Lead Software Engineer, CRM Integrations", Assert.Single(document.Experience).DisplayRole);
+        Assert.Collection(
+            document.CoreSkills,
+            skill =>
+            {
+                Assert.Equal("Languages", skill.Category);
+                Assert.Equal("TypeScript, JavaScript, Python", skill.Items);
+            },
+            skill =>
+            {
+                Assert.Equal("Cloud & Messaging", skill.Category);
+                Assert.Equal("AWS Lambda, Amazon SQS", skill.Items);
+            });
+    }
+
+    [Fact]
+    public void TryParse_CanonicalFieldsWinOverLegacyAliases()
+    {
+        const string response =
+            """
+            {
+              "name": "Ada",
+              "contact": "canonical@example.com",
+              "email": "legacy@example.com",
+              "title": "Canonical Title",
+              "core_skills": [{"category":"Canonical","items":"C#"}],
+              "technicalskills": {"Legacy":"Java"},
+              "experience": [
+                {
+                  "company": "Acme",
+                  "role": "Canonical Role",
+                  "display_role": "Canonical Display Role",
+                  "title": "Legacy Role"
+                }
+              ]
+            }
+            """;
+
+        var document = _parser.Parse(response);
+
+        Assert.Equal("canonical@example.com", document.Contact);
+        Assert.Equal("Canonical Title", document.Title);
+        Assert.Equal("Canonical", Assert.Single(document.CoreSkills).Category);
+        Assert.Equal("Canonical Role", Assert.Single(document.Experience).Role);
+        Assert.Equal("Canonical Display Role", Assert.Single(document.Experience).DisplayRole);
+    }
+
+    [Fact]
     public void TryParse_ReportsCandidateFailuresWhenNoResumeIsValid()
     {
         const string response = """Before {not-json} after {"title":"Missing name"}""";

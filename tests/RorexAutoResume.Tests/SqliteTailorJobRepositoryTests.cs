@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using RorexAutoResume.Core.Abstractions;
 using RorexAutoResume.Core.Domain;
 using RorexAutoResume.Infrastructure.Persistence;
@@ -200,6 +201,82 @@ public sealed class SqliteTailorJobRepositoryTests
         Assert.Equal(1, deleted);
         Assert.NotNull(await repository.GetAsync(queued.Id));
         Assert.Null(await repository.GetAsync(failed.Id));
+    }
+
+    [Fact]
+    public async Task DeleteTerminal_RemovesSubmissionKeysSoTheSameRequestCanBeSubmittedAgain()
+    {
+        using var temporary = new TemporaryDirectory();
+        await using var repository =
+            new SqliteTailorJobRepository(Path.Combine(temporary.Path, "jobs.db"));
+        var input = new TailorJobInput(
+            new Uri("https://jobs.example.test/engineer"),
+            "Acme",
+            "Engineer",
+            new string('a', 200));
+        var first = await repository.SubmitLatestAsync(
+            input,
+            "extension.same-request",
+            InfrastructureTestData.Epoch,
+            3);
+        var expectedVersion = first.Job.Version;
+        first.Job.Fail("test cleanup", InfrastructureTestData.Epoch.AddSeconds(2));
+        await repository.SaveAsync(first.Job, expectedVersion);
+
+        var deleted = await repository.DeleteTerminalAsync([first.Job.Id]);
+        var second = await repository.SubmitLatestAsync(
+            input,
+            "extension.same-request",
+            InfrastructureTestData.Epoch.AddSeconds(3),
+            3);
+
+        Assert.Equal(1, deleted);
+        Assert.Equal(TailorSubmissionDisposition.Created, second.Disposition);
+        Assert.NotEqual(first.Job.Id, second.Job.Id);
+        Assert.NotEqual(first.RequestId, second.RequestId);
+    }
+
+    [Fact]
+    public async Task Initialize_RemovesOrphanedSubmissionKeysLeftByOlderDeletionBehavior()
+    {
+        using var temporary = new TemporaryDirectory();
+        var databasePath = Path.Combine(temporary.Path, "jobs.db");
+        await using (var repository = new SqliteTailorJobRepository(databasePath))
+        {
+            await repository.CountByStatusAsync();
+        }
+
+        await using (var connection = new SqliteConnection($"Data Source={databasePath}"))
+        {
+            await connection.OpenAsync();
+            await using var command = connection.CreateCommand();
+            command.CommandText =
+                """
+                INSERT INTO tailor_submissions (
+                    request_id, idempotency_key, job_id, revision,
+                    payload_hash, is_current, created_utc)
+                VALUES (
+                    $request, $key, $job, 1,
+                    'old-payload', 1, '2026-01-01T00:00:00.0000000+00:00');
+                """;
+            command.Parameters.AddWithValue("$request", Guid.NewGuid().ToString("D"));
+            command.Parameters.AddWithValue("$key", "extension.orphaned-request");
+            command.Parameters.AddWithValue("$job", Guid.NewGuid().ToString("D"));
+            await command.ExecuteNonQueryAsync();
+        }
+
+        await using var reopened = new SqliteTailorJobRepository(databasePath);
+        var submission = await reopened.SubmitLatestAsync(
+            new TailorJobInput(
+                new Uri("https://jobs.example.test/orphan-recovery"),
+                "Acme",
+                "Engineer",
+                new string('a', 200)),
+            "extension.orphaned-request",
+            InfrastructureTestData.Epoch,
+            3);
+
+        Assert.Equal(TailorSubmissionDisposition.Created, submission.Disposition);
     }
 
     [Fact]

@@ -96,6 +96,13 @@ public sealed class SqliteTailorJobRepository :
                 );
                 CREATE INDEX IF NOT EXISTS ix_tailor_submissions_job
                     ON tailor_submissions(job_id, revision DESC);
+
+                DELETE FROM tailor_submissions
+                WHERE NOT EXISTS (
+                    SELECT 1
+                    FROM tailor_jobs
+                    WHERE tailor_jobs.id = tailor_submissions.job_id
+                );
                 """;
             await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
             await MigrateIdentitySchemaAsync(connection, cancellationToken).ConfigureAwait(false);
@@ -858,24 +865,48 @@ public sealed class SqliteTailorJobRepository :
 
         await InitializeAsync(cancellationToken).ConfigureAwait(false);
         await using var connection = await OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
-        await using var command = connection.CreateCommand();
-        var names = new string[ids.Length];
-        for (var index = 0; index < ids.Length; index++)
+        using var transaction = connection.BeginTransaction();
+        try
         {
-            names[index] = $"$id{index}";
-            command.Parameters.AddWithValue(names[index], ids[index].ToString("D"));
-        }
+            await using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+            var names = new string[ids.Length];
+            for (var index = 0; index < ids.Length; index++)
+            {
+                names[index] = $"$id{index}";
+                command.Parameters.AddWithValue(names[index], ids[index].ToString("D"));
+            }
 
-        command.CommandText =
-            $"""
-            DELETE FROM tailor_jobs
-            WHERE id IN ({string.Join(", ", names)})
-              AND status IN ($completed, $failed, $cancelled);
-            """;
-        command.Parameters.AddWithValue("$completed", (int)TailorJobStatus.Completed);
-        command.Parameters.AddWithValue("$failed", (int)TailorJobStatus.Failed);
-        command.Parameters.AddWithValue("$cancelled", (int)TailorJobStatus.Cancelled);
-        return await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+            command.CommandText =
+                $"""
+                DELETE FROM tailor_submissions
+                WHERE job_id IN (
+                    SELECT id
+                    FROM tailor_jobs
+                    WHERE id IN ({string.Join(", ", names)})
+                      AND status IN ($completed, $failed, $cancelled)
+                );
+                """;
+            command.Parameters.AddWithValue("$completed", (int)TailorJobStatus.Completed);
+            command.Parameters.AddWithValue("$failed", (int)TailorJobStatus.Failed);
+            command.Parameters.AddWithValue("$cancelled", (int)TailorJobStatus.Cancelled);
+            await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+
+            command.CommandText =
+                $"""
+                DELETE FROM tailor_jobs
+                WHERE id IN ({string.Join(", ", names)})
+                  AND status IN ($completed, $failed, $cancelled);
+                """;
+            var deleted = await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+            transaction.Commit();
+            return deleted;
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
     }
 
     public ValueTask DisposeAsync()

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using RorexAutoResume.Core.Models;
 using RorexAutoResume.Core.Validation;
 
@@ -57,7 +58,8 @@ public sealed class ResumeResponseParser
             ResumeDocument? parsed;
             try
             {
-                parsed = JsonSerializer.Deserialize<ResumeDocument>(candidate.Json, _options);
+                var canonicalJson = CanonicalizeCommonAliases(candidate.Json);
+                parsed = JsonSerializer.Deserialize<ResumeDocument>(canonicalJson, _options);
             }
             catch (JsonException exception)
             {
@@ -96,6 +98,128 @@ public sealed class ResumeResponseParser
             string.Join(" ", failures);
         return false;
     }
+
+    /// <summary>
+    /// Converts the older/common resume shape emitted by some ChatGPT projects
+    /// into the stable Rorex schema. Canonical fields always win when both are
+    /// present, so this is backward compatibility rather than a second schema.
+    /// </summary>
+    private static string CanonicalizeCommonAliases(string json)
+    {
+        var root = JsonNode.Parse(json) as JsonObject ??
+                   throw new JsonException("The resume candidate must be a JSON object.");
+
+        if (!Has(root, "contact"))
+        {
+            var contact = new[] { Text(root, "email"), Text(root, "phone"), Text(root, "location") }
+                .Where(value => value.Length > 0);
+            Set(root, "contact", string.Join(" | ", contact));
+        }
+
+        if (!Has(root, "headline_stack") && Has(root, "subtitle"))
+        {
+            Set(root, "headline_stack", Text(root, "subtitle"));
+        }
+
+        if (!Has(root, "core_skills"))
+        {
+            var legacySkills = Node(root, "technicalskills") as JsonObject ??
+                               Node(root, "technical_skills") as JsonObject;
+            if (legacySkills is not null)
+            {
+                var groups = new JsonArray();
+                foreach (var (category, itemsNode) in legacySkills)
+                {
+                    var items = itemsNode switch
+                    {
+                        JsonArray array => string.Join(
+                            ", ",
+                            array.Select(item => NodeText(item)).Where(value => value.Length > 0)),
+                        _ => NodeText(itemsNode)
+                    };
+                    groups.Add(new JsonObject
+                    {
+                        ["category"] = category,
+                        ["items"] = items
+                    });
+                }
+
+                root["core_skills"] = groups;
+            }
+        }
+
+        var experience = Node(root, "experience") as JsonArray;
+        if (experience is not null)
+        {
+            foreach (var entry in experience.OfType<JsonObject>())
+            {
+                var legacyTitle = Text(entry, "title");
+                if (!Has(entry, "role") && legacyTitle.Length > 0)
+                {
+                    Set(entry, "role", legacyTitle);
+                }
+
+                if (!Has(entry, "display_role") && legacyTitle.Length > 0)
+                {
+                    Set(entry, "display_role", legacyTitle);
+                }
+            }
+        }
+
+        if (!Has(root, "title"))
+        {
+            var title = Text(root, "subtitle");
+            if (title.Length == 0 && experience is not null)
+            {
+                var first = experience.OfType<JsonObject>().FirstOrDefault();
+                title = first is null
+                    ? string.Empty
+                    : FirstNotBlank(Text(first, "display_role"), Text(first, "role"), Text(first, "title"));
+            }
+
+            Set(root, "title", title);
+        }
+
+        return root.ToJsonString();
+    }
+
+    private static JsonNode? Node(JsonObject value, string name) =>
+        value.FirstOrDefault(property =>
+            string.Equals(property.Key, name, StringComparison.OrdinalIgnoreCase)).Value;
+
+    private static bool Has(JsonObject value, string name) =>
+        value.Any(property =>
+            string.Equals(property.Key, name, StringComparison.OrdinalIgnoreCase));
+
+    private static string Text(JsonObject value, string name) => NodeText(Node(value, name));
+
+    private static string NodeText(JsonNode? value)
+    {
+        if (value is null)
+        {
+            return string.Empty;
+        }
+
+        try
+        {
+            return value.GetValue<string>().Trim();
+        }
+        catch (InvalidOperationException)
+        {
+            return string.Empty;
+        }
+    }
+
+    private static void Set(JsonObject value, string name, string text)
+    {
+        if (!Has(value, name))
+        {
+            value[name] = text;
+        }
+    }
+
+    private static string FirstNotBlank(params string[] values) =>
+        values.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value)) ?? string.Empty;
 
     private static string DescribeFailure(
         int index,

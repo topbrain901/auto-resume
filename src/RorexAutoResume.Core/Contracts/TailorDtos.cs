@@ -23,6 +23,10 @@ public sealed record SubmitTailorJobRequest
 
     [JsonPropertyName("jobDescription")]
     public string JobDescription { get; init; } = string.Empty;
+
+    [JsonPropertyName("jobMetadata")]
+    public IReadOnlyDictionary<string, string> JobMetadata { get; init; } =
+        new Dictionary<string, string>();
 }
 
 public sealed record SubmitTailorJobResponse
@@ -239,6 +243,10 @@ public sealed record TailorRecoveryResponse
     [JsonPropertyName("jobDescription")]
     public string JobDescription { get; init; } = string.Empty;
 
+    [JsonPropertyName("jobMetadata")]
+    public IReadOnlyDictionary<string, string> JobMetadata { get; init; } =
+        new Dictionary<string, string>();
+
     [JsonPropertyName("resume")]
     public ResumeDocument Resume { get; init; } = new();
 
@@ -269,6 +277,7 @@ public sealed record TailorRecoveryResponse
             Company = job.Input.Company,
             Title = job.Input.Title,
             JobDescription = job.Input.JobDescription,
+            JobMetadata = job.Input.Metadata ?? new Dictionary<string, string>(),
             Resume = job.Resume,
             Artifact = TailorArtifactDto.FromDomain(job.Artifact),
             UpdatedAtUtc = job.UpdatedAtUtc,
