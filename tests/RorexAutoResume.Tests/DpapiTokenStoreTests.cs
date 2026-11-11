@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Runtime.Versioning;
@@ -36,6 +37,29 @@ public sealed class DpapiTokenStoreTests
 
         await store.DeleteAsync(name);
         Assert.Null(await store.GetAsync(name));
+    }
+
+    [Fact]
+    public async Task ProxyCredentialStore_DiscardsUndecryptableCredentials_OnWindows()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        using var temporary = new TemporaryDirectory();
+        var store = new DpapiProxyCredentialStore(temporary.Path);
+        await store.SaveAsync(new ProxyCredentials("proxy-user", "proxy-password"));
+
+        var secretFile = Assert.Single(Directory.GetFiles(temporary.Path, "*.dpapi"));
+        await File.WriteAllBytesAsync(secretFile, RandomNumberGenerator.GetBytes(64));
+
+        Assert.Null(await store.GetAsync());
+        Assert.False(File.Exists(secretFile));
+
+        var replacement = new ProxyCredentials("new-user", "new-password");
+        await store.SaveAsync(replacement);
+        Assert.Equal(replacement, await store.GetAsync());
     }
 
     [Theory]

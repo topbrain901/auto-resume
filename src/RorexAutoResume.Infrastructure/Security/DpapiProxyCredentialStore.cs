@@ -1,4 +1,5 @@
 using System.Runtime.Versioning;
+using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace RorexAutoResume.Infrastructure.Security;
@@ -19,7 +20,20 @@ public sealed class DpapiProxyCredentialStore
     public async Task<ProxyCredentials?> GetAsync(
         CancellationToken cancellationToken = default)
     {
-        var json = await _store.GetAsync(SecretName, cancellationToken).ConfigureAwait(false);
+        string? json;
+        try
+        {
+            json = await _store.GetAsync(SecretName, cancellationToken).ConfigureAwait(false);
+        }
+        catch (InvalidDataException exception) when (exception.InnerException is CryptographicException)
+        {
+            // DPAPI CurrentUser data cannot be moved to another Windows account or
+            // machine. Treat copied/stale proxy credentials as signed out so a
+            // deployment can start and the user can enter credentials again.
+            await _store.DeleteAsync(SecretName, cancellationToken).ConfigureAwait(false);
+            return null;
+        }
+
         if (string.IsNullOrWhiteSpace(json))
         {
             return null;
