@@ -15,6 +15,7 @@ public sealed record InfrastructureRuntimeOptions
     public string? LibreOfficeExecutablePath { get; init; }
     public string? ScreenshotDirectory { get; init; }
     public IHtmlToPdfCallback? HtmlToPdfCallback { get; init; }
+    public Func<string, ResumeAppearance?>? AppearanceResolver { get; init; }
 }
 
 /// <summary>
@@ -110,7 +111,8 @@ public sealed class InfrastructureRuntime : IAsyncDisposable
             settings.MaximumArtifactBytes,
             legalName => CandidateProjectRouting.ResolveArtifactDirectory(
                 options.CandidateProjects,
-                legalName));
+                legalName),
+            options.AppearanceResolver);
         var retryPolicy = new ExponentialBackoffRetryPolicy(new RetryPolicyOptions
         {
             MaximumAttempts = settings.MaxAttempts,

@@ -458,30 +458,47 @@ public sealed class HtmlCallbackPdfConverter : IPdfConverter
         var callback = _callback
             ?? throw new InvalidOperationException("The UI has not supplied a WebView PDF callback.");
         var bytes = await callback.PrintToPdfAsync(
-            ResumeHtmlRenderer.Render(request.Resume),
+            ResumeHtmlRenderer.Render(request.Resume, request.Appearance),
             cancellationToken).ConfigureAwait(false);
         PdfFileValidator.Validate(bytes.Span);
         await File.WriteAllBytesAsync(request.PdfPath, bytes.ToArray(), cancellationToken).ConfigureAwait(false);
     }
 }
 
-internal static class ResumeHtmlRenderer
+public static class ResumeHtmlRenderer
 {
-    public static string Render(ResumeDocument resume)
+    public static string Render(ResumeDocument resume, ResumeAppearance? appearance = null)
     {
         var value = resume.Normalize();
-        var builder = new StringBuilder(
-            """
-            <!doctype html><html><head><meta charset="utf-8"><style>
-            @page{size:letter;margin:.5in}body{font-family:Calibri,Arial,sans-serif;font-size:10.5pt;line-height:1.2;color:#111}
-            h1{text-align:center;font-size:20pt;color:#168fff;margin:0}
-            .contact{text-align:center;color:#444;margin:2px 0 8px}.contact a{color:#168fff;text-decoration:underline}
-            h2{text-transform:uppercase;font-size:11pt;color:#168fff;border-bottom:1px solid #168fff;margin:9px 0 4px;padding-bottom:2px}
-            p{margin:0 0 4px}ul{margin:2px 0 5px;padding-left:20px}
-            .role{display:flex;justify-content:space-between;gap:16px;font-weight:700;margin-top:7px}
-            .dates{white-space:nowrap;font-weight:400}.label{font-weight:700}
-            </style></head><body>
-            """);
+        var style = (appearance ?? ResumeAppearance.Default).Normalize();
+        var accent = style.ToCssColor(style.AccentColor);
+        var text = style.ToCssColor(style.TextColor);
+        var muted = style.ToCssColor(style.MutedColor);
+        var align = style.IsLeftAligned() ? "left" : "center";
+        var headingCase = style.UppercaseHeadings ? "text-transform:uppercase;" : string.Empty;
+        var headingBorder = style.HeadingUnderline
+            ? $"border-bottom:1px solid {accent};"
+            : string.Empty;
+        var nameWeight = style.BoldName ? "700" : "400";
+        var lineHeight = (1.2 * style.LineSpacing).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        var margin = style.MarginInches.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        var builder = new StringBuilder("<!doctype html><html><head><meta charset=\"utf-8\"><style>");
+        builder.Append(
+            $"@page{{size:letter;margin:{margin}in}}body{{font-family:{style.ToCssFontFamily()};font-size:{style.ToCssPoints(style.BodySizePoints)}pt;line-height:{lineHeight};color:{text}}}");
+        builder.Append(
+            $"h1{{text-align:{align};font-size:{style.ToCssPoints(style.NameSizePoints)}pt;color:{accent};font-weight:{nameWeight};margin:0}}");
+        builder.Append(
+            $".contact{{text-align:{align};color:{muted};margin:{Px(2, style)}px 0 {Px(8, style)}px}}.contact a{{color:{accent};text-decoration:underline}}");
+        builder.Append("h2{").Append(headingCase);
+        builder.Append(
+            $"font-size:{style.ToCssPoints(style.HeadingSizePoints)}pt;color:{accent};{headingBorder}margin:{Px(9, style)}px 0 {Px(4, style)}px;padding-bottom:2px}}");
+        builder.Append(
+            $"p{{margin:0 0 {Px(4, style)}px}}ul{{margin:{Px(2, style)}px 0 {Px(5, style)}px;padding-left:20px}}");
+        builder.Append(
+            $".role{{display:flex;justify-content:space-between;gap:16px;font-weight:700;font-size:{style.ToCssPoints(style.RoleSizePoints)}pt;margin-top:{Px(7, style)}px}}");
+        builder.Append(
+            $".dates{{white-space:nowrap;font-weight:400;color:{muted}}}.label{{font-weight:700}}");
+        builder.Append("</style></head><body>");
         builder.Append("<h1>").Append(Encode(value.Name)).Append("</h1>");
         if (value.Contact.Length > 0)
         {
@@ -557,6 +574,9 @@ internal static class ResumeHtmlRenderer
 
         return builder.Append("</body></html>").ToString();
     }
+
+    private static int Px(double value, ResumeAppearance style) =>
+        Math.Max(0, (int)Math.Round(value * style.SectionSpacing, MidpointRounding.AwayFromZero));
 
     private static string Contact(string value)
     {

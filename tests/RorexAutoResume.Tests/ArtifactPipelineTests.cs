@@ -112,7 +112,7 @@ public sealed class ArtifactPipelineTests
         Assert.Equal(64, result.Pdf.Sha256.Length);
         Assert.Contains("Ada &lt;Admin&gt;", callback.Html);
         Assert.DoesNotContain("Ada <Admin>", callback.Html);
-        Assert.Contains("h1{text-align:center;font-size:20pt;color:#168fff", callback.Html);
+        Assert.Contains("h1{text-align:center;font-size:16pt;color:#168fff", callback.Html);
         Assert.Contains("border-bottom:1px solid #168fff", callback.Html);
         Assert.Contains("<h2>Core Technical Skills</h2>", callback.Html);
         Assert.Contains("<a href=\"mailto:ada@example.test\">ada@example.test</a>", callback.Html);

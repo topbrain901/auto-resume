@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using RorexAutoResume.Core.Domain;
+using RorexAutoResume.Infrastructure.Artifacts;
 
 namespace RorexAutoResume.App;
 
@@ -95,8 +96,19 @@ public sealed class CandidateProjectRowViewModel : NotifyObject
     public string LegalName
     {
         get => _legalName;
-        set => Set(ref _legalName, value);
+        set
+        {
+            if (Set(ref _legalName, value))
+            {
+                OnPropertyChanged(nameof(DisplayName));
+            }
+        }
     }
+
+    public string DisplayName =>
+        string.IsNullOrWhiteSpace(_legalName) ? "Unnamed candidate" : _legalName.Trim();
+
+    public ResumeAppearance Appearance { get; set; } = ResumeAppearance.Default;
 
     public string ChatGptProjectUrl
     {

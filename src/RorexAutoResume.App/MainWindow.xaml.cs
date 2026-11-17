@@ -21,6 +21,7 @@ using RorexAutoResume.Core.Json;
 using RorexAutoResume.Core.Models;
 using RorexAutoResume.Core.Validation;
 using RorexAutoResume.Infrastructure;
+using RorexAutoResume.Infrastructure.Artifacts;
 using RorexAutoResume.Infrastructure.Persistence;
 using RorexAutoResume.Infrastructure.Proxy;
 using RorexAutoResume.Infrastructure.Security;
@@ -86,6 +87,9 @@ public partial class MainWindow : Window
         JobsGrid.ItemsSource = _jobs;
         SearchResultsGrid.ItemsSource = _searchResults;
         CandidateProjectsGrid.ItemsSource = _candidateProjects;
+        CustomizeCandidateCombo.ItemsSource = _candidateProjects;
+        CustomizeCandidateCombo.DisplayMemberPath = nameof(CandidateProjectRowViewModel.DisplayName);
+        LoadResumeFonts();
     }
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
@@ -292,7 +296,10 @@ public partial class MainWindow : Window
                 ScreenshotDirectory = string.IsNullOrWhiteSpace(_settings.ScreenshotDirectory)
                     ? Path.Combine(_settings.Runtime.ArtifactDirectory, "Submission Screenshots")
                     : _settings.ScreenshotDirectory,
-                HtmlToPdfCallback = _pdfView is null ? null : new WebViewPdfCallback(_pdfView)
+                HtmlToPdfCallback = _pdfView is null ? null : new WebViewPdfCallback(_pdfView),
+                AppearanceResolver = legalName => CandidateProjectRouting.ResolveAppearance(
+                    _settings?.CandidateProjects,
+                    legalName)
             },
             _workers,
             cancellationToken);
@@ -649,6 +656,9 @@ public partial class MainWindow : Window
 
     private void PopulateSettingsControls(InfrastructureAppSettings settings)
     {
+        var selectedName = CandidateProjectRouting.NormalizeLegalName(
+            (CustomizeCandidateCombo.SelectedItem as CandidateProjectRowViewModel)?.LegalName);
+        _loadingCustomizeAppearance = true;
         _candidateProjects.Clear();
         foreach (var candidate in settings.CandidateProjects)
         {
@@ -658,7 +668,8 @@ public partial class MainWindow : Window
                 ChatGptProjectUrl = candidate.ChatGptProjectUrl,
                 ArtifactDirectory = string.IsNullOrWhiteSpace(candidate.ArtifactDirectory)
                     ? settings.Runtime.ArtifactDirectory
-                    : candidate.ArtifactDirectory
+                    : candidate.ArtifactDirectory,
+                Appearance = candidate.Appearance?.Normalize() ?? ResumeAppearance.Default
             });
         }
 
@@ -691,6 +702,8 @@ public partial class MainWindow : Window
         ProxyBypassTextBox.Text = settings.Proxy.BypassList;
         ProxyUserNameTextBox.Text = _proxyCredentials?.UserName ?? string.Empty;
         ProxyPasswordBox.Password = string.Empty;
+        _loadingCustomizeAppearance = false;
+        RestoreCustomizeCandidate(selectedName);
     }
 
     private InfrastructureAppSettings ReadSettingsControls()
@@ -809,7 +822,8 @@ public partial class MainWindow : Window
             {
                 LegalName = legalName,
                 ChatGptProjectUrl = uri.AbsoluteUri,
-                ArtifactDirectory = artifactDirectory
+                ArtifactDirectory = artifactDirectory,
+                Appearance = row.Appearance.Normalize()
             });
         }
 
@@ -1878,6 +1892,7 @@ public partial class MainWindow : Window
             // Windows is closing; continue disposing browser controls.
         }
 
+        DisposeCustomizePreview();
         DisposeWebViews();
 
         _ = Dispatcher.BeginInvoke(() =>

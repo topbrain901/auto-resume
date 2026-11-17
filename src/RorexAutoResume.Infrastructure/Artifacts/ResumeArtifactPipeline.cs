@@ -13,6 +13,7 @@ public sealed class ResumeArtifactPipeline : IStoredResumeArtifactGenerator
     private readonly IPdfConverter _pdfConverter;
     private readonly long _maximumPdfBytes;
     private readonly Func<string, string?>? _rootDirectoryResolver;
+    private readonly Func<string, ResumeAppearance?>? _appearanceResolver;
     private readonly ResumeDocumentValidator _validator = new();
 
     public ResumeArtifactPipeline(
@@ -20,7 +21,8 @@ public sealed class ResumeArtifactPipeline : IStoredResumeArtifactGenerator
         IResumeDocxRenderer docxRenderer,
         IPdfConverter pdfConverter,
         long maximumPdfBytes = PdfFileValidator.DefaultMaximumBytes,
-        Func<string, string?>? rootDirectoryResolver = null)
+        Func<string, string?>? rootDirectoryResolver = null,
+        Func<string, ResumeAppearance?>? appearanceResolver = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(rootDirectory);
         _rootDirectory = Path.GetFullPath(rootDirectory);
@@ -30,6 +32,7 @@ public sealed class ResumeArtifactPipeline : IStoredResumeArtifactGenerator
             ? maximumPdfBytes
             : throw new ArgumentOutOfRangeException(nameof(maximumPdfBytes));
         _rootDirectoryResolver = rootDirectoryResolver;
+        _appearanceResolver = appearanceResolver;
         Directory.CreateDirectory(_rootDirectory);
     }
 
@@ -78,9 +81,14 @@ public sealed class ResumeArtifactPipeline : IStoredResumeArtifactGenerator
         var stagedPdf = Path.Combine(stagingDirectory, baseFileName + ".pdf");
         try
         {
-            await _docxRenderer.RenderAsync(request.Resume, stagedDocx, cancellationToken).ConfigureAwait(false);
+            var appearance = (_appearanceResolver?.Invoke(request.LegalName) ?? ResumeAppearance.Default).Normalize();
+            await _docxRenderer.RenderAsync(
+                request.Resume,
+                stagedDocx,
+                cancellationToken,
+                appearance).ConfigureAwait(false);
             await _pdfConverter.ConvertAsync(
-                new PdfConversionRequest(request.Resume, stagedDocx, stagedPdf),
+                new PdfConversionRequest(request.Resume, stagedDocx, stagedPdf, appearance),
                 cancellationToken).ConfigureAwait(false);
             await PdfFileValidator.ValidateFileAsync(stagedPdf, _maximumPdfBytes, cancellationToken)
                 .ConfigureAwait(false);

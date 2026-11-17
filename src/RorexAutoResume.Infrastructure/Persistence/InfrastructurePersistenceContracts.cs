@@ -1,6 +1,7 @@
 using System.Text;
 using RorexAutoResume.Core.Configuration;
 using RorexAutoResume.Core.Domain;
+using RorexAutoResume.Infrastructure.Artifacts;
 
 namespace RorexAutoResume.Infrastructure.Persistence;
 
@@ -95,6 +96,7 @@ public sealed record CandidateProjectSettings
     public string LegalName { get; init; } = string.Empty;
     public string ChatGptProjectUrl { get; init; } = string.Empty;
     public string ArtifactDirectory { get; init; } = string.Empty;
+    public ResumeAppearance? Appearance { get; init; }
 }
 
 public static class CandidateProjectRouting
@@ -135,6 +137,19 @@ public static class CandidateProjectRouting
         return string.IsNullOrWhiteSpace(match?.ArtifactDirectory)
             ? null
             : match.ArtifactDirectory;
+    }
+
+    public static ResumeAppearance ResolveAppearance(
+        IEnumerable<CandidateProjectSettings>? projects,
+        string? legalName)
+    {
+        var normalizedName = NormalizeLegalName(legalName);
+        if (normalizedName.Length == 0 || projects is null)
+        {
+            return ResumeAppearance.Default.Normalize();
+        }
+
+        return (Find(projects, normalizedName)?.Appearance ?? ResumeAppearance.Default).Normalize();
     }
 
     private static CandidateProjectSettings? Find(

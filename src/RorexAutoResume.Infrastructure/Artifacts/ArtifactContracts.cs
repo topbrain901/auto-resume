@@ -21,13 +21,15 @@ public interface IResumeDocxRenderer
     Task RenderAsync(
         ResumeDocument resume,
         string destinationPath,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        ResumeAppearance? appearance = null);
 }
 
 public sealed record PdfConversionRequest(
     ResumeDocument Resume,
     string DocxPath,
-    string PdfPath);
+    string PdfPath,
+    ResumeAppearance? Appearance = null);
 
 public interface IPdfConverter
 {
