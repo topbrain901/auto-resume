@@ -6,7 +6,12 @@ namespace RorexAutoResume.App;
 /// </summary>
 internal static class ChatGptDomAdapter
 {
-    public const string Version = "chatgpt-dom-v14";
+    // v15: the finished-turn action bar no longer exposes "Regenerate response",
+    // "Rate response", or copy-turn-action-button. Completion is the assistant
+    // row (Copy, Read aloud, Feedback, Share, More actions), which is a sibling
+    // of the assistant unit and lives under [data-turn-key]. The user row uses
+    // different labels ("Copy message", "Share prompt") and must not match.
+    public const string Version = "chatgpt-dom-v15";
 
     public const string StatusObserverScript =
         """
@@ -83,7 +88,7 @@ internal static class ChatGptDomAdapter
           };
           const read = () => {
             const stopControl = !!document.querySelector(
-              '[data-testid="stop-button"], button[aria-label*="Stop generating"], button[aria-label="Stop streaming"]');
+              '[data-testid="stop-button"], button[aria-label="Stop"], button[aria-label*="Stop generating"], button[aria-label*="Stop streaming"], button[aria-label*="Stop response"]');
             const assistant = messagesFor('assistant');
             const turns = [...document.querySelectorAll(turnSelector)];
             const lastTurn = turns.at(-1);
@@ -110,10 +115,18 @@ internal static class ChatGptDomAdapter
               messageNode?.id || '';
             const turn = current?.matches?.(turnSelector) ? current : current?.closest(turnSelector);
             const actionScope = current?.closest?.('[data-turn-key]') || turn;
-            const streaming = stopControl || !!current?.querySelector('.streaming-animation');
+            const turnState = (actionScope?.querySelector('[data-talvt-turn-state]')
+              ?.getAttribute('data-talvt-turn-state') || '').toLowerCase();
+            const streaming = stopControl || !!current?.querySelector('.streaming-animation') ||
+              (turnState !== '' && turnState !== 'complete');
             const complete = !streaming && !!actionScope?.querySelector(
               '[aria-label="Response actions"], [data-testid="copy-turn-action-button"], ' +
-              'button[aria-label="Regenerate response"], button[aria-label="Rate response"]');
+              'button[aria-label="Regenerate response"], button[aria-label="Rate response"], ' +
+              '.turn-action-controls button[aria-label="Copy"], ' +
+              '.turn-action-controls button[aria-label="Read aloud"], ' +
+              '.turn-action-controls button[aria-label="Feedback"], ' +
+              '.turn-action-controls button[aria-label="More actions"], ' +
+              '.turn-action-controls button[aria-label="Share"]');
             const throttlePattern =
               /you.ve reached (the|your) limit|too many requests|requests too quickly|temporarily (limited|restricted)|rate limit|try again later|please wait (a )?few minutes|unusual activity/;
             const notices = [...document.querySelectorAll(
@@ -501,8 +514,10 @@ internal static class ChatGptDomAdapter
           };
           const selector = [
             '[data-testid="stop-button"]',
+            'button[aria-label="Stop" i]',
             'button[aria-label*="Stop generating" i]',
             'button[aria-label*="Stop streaming" i]',
+            'button[aria-label*="Stop response" i]',
             'button[title*="Stop generating" i]'
           ].join(',');
           const button = [...document.querySelectorAll(selector)]
@@ -580,7 +595,7 @@ internal static class ChatGptDomAdapter
               left.compareDocumentPosition(right) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
           };
           const stopControl = !!document.querySelector(
-            '[data-testid="stop-button"], button[aria-label*="Stop generating"], button[aria-label="Stop streaming"]');
+            '[data-testid="stop-button"], button[aria-label="Stop"], button[aria-label*="Stop generating"], button[aria-label*="Stop streaming"], button[aria-label*="Stop response"]');
           const assistant = messagesFor('assistant');
           const turns = [...document.querySelectorAll(turnSelector)];
           const lastTurn = turns.at(-1);
@@ -605,11 +620,19 @@ internal static class ChatGptDomAdapter
             messageNode?.id || '';
           const turn = last?.matches?.(turnSelector) ? last : last?.closest(turnSelector);
           const actionScope = last?.closest?.('[data-turn-key]') || turn;
+          const turnState = (actionScope?.querySelector('[data-talvt-turn-state]')
+            ?.getAttribute('data-talvt-turn-state') || '').toLowerCase();
           const streaming = stopControl ||
-            !!last?.querySelector('.streaming-animation');
+            !!last?.querySelector('.streaming-animation') ||
+            (turnState !== '' && turnState !== 'complete');
           const complete = !streaming && !!actionScope?.querySelector(
             '[aria-label="Response actions"], [data-testid="copy-turn-action-button"], ' +
-            'button[aria-label="Regenerate response"], button[aria-label="Rate response"]');
+            'button[aria-label="Regenerate response"], button[aria-label="Rate response"], ' +
+            '.turn-action-controls button[aria-label="Copy"], ' +
+            '.turn-action-controls button[aria-label="Read aloud"], ' +
+            '.turn-action-controls button[aria-label="Feedback"], ' +
+            '.turn-action-controls button[aria-label="More actions"], ' +
+            '.turn-action-controls button[aria-label="Share"]');
           const visible = element => {
             if (!element) return false;
             const style = getComputedStyle(element);
@@ -716,7 +739,7 @@ internal static class ChatGptDomAdapter
               left.compareDocumentPosition(right) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
           };
           const stopControl = !!document.querySelector(
-            '[data-testid="stop-button"], button[aria-label*="Stop generating"], button[aria-label="Stop streaming"]');
+            '[data-testid="stop-button"], button[aria-label="Stop"], button[aria-label*="Stop generating"], button[aria-label*="Stop streaming"], button[aria-label*="Stop response"]');
           const assistant = messagesFor('assistant');
           const turns = [...document.querySelectorAll(turnSelector)];
           const lastTurn = turns.at(-1);
@@ -742,10 +765,18 @@ internal static class ChatGptDomAdapter
             messageNode?.id || '';
           const turn = current?.matches?.(turnSelector) ? current : current?.closest(turnSelector);
           const actionScope = current?.closest?.('[data-turn-key]') || turn;
-          const streaming = stopControl || !!current?.querySelector('.streaming-animation');
+          const turnState = (actionScope?.querySelector('[data-talvt-turn-state]')
+            ?.getAttribute('data-talvt-turn-state') || '').toLowerCase();
+          const streaming = stopControl || !!current?.querySelector('.streaming-animation') ||
+            (turnState !== '' && turnState !== 'complete');
           const complete = !streaming && !!actionScope?.querySelector(
             '[aria-label="Response actions"], [data-testid="copy-turn-action-button"], ' +
-            'button[aria-label="Regenerate response"], button[aria-label="Rate response"]');
+            'button[aria-label="Regenerate response"], button[aria-label="Rate response"], ' +
+            '.turn-action-controls button[aria-label="Copy"], ' +
+            '.turn-action-controls button[aria-label="Read aloud"], ' +
+            '.turn-action-controls button[aria-label="Feedback"], ' +
+            '.turn-action-controls button[aria-label="More actions"], ' +
+            '.turn-action-controls button[aria-label="Share"]');
           const throttlePattern =
             /you.ve reached (the|your) limit|too many requests|requests too quickly|temporarily (limited|restricted)|rate limit|try again later|please wait (a )?few minutes|unusual activity/;
           const notices = [...document.querySelectorAll(
