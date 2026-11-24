@@ -246,6 +246,60 @@ public sealed class ResumeDocumentValidatorTests
         AssertError(errors, "experience", "missing_role");
     }
 
+    [Theory]
+    [InlineData("[Tempus AI]")]
+    [InlineData("[ ]")]
+    [InlineData("[]")]
+    [InlineData("[confidential employer]")]
+    [InlineData("  [Upstart]  ")]
+    public void Validate_RejectsCompanyEnclosedInBracketsWhateverTheContents(string company)
+    {
+        var resume = ValidResume() with
+        {
+            Experience = [new ResumeExperience { Role = "Engineer", Company = company }]
+        };
+
+        var errors = _validator.Validate(resume).Errors;
+
+        AssertError(errors, "company", ResumeDocumentValidator.BracketedCompanyCode);
+    }
+
+    [Fact]
+    public void Validate_RejectsBracketedCompanyLineAndHiringCompany()
+    {
+        var companyLine = ValidResume() with
+        {
+            Experience = [new ResumeExperience { Role = "Engineer", CompanyLine = "[Movable Ink] | Remote" }]
+        };
+        var hiringCompany = ValidResume() with
+        {
+            ExtractionContext = new ResumeExtractionContext { JdCompany = "[Stripe]" }
+        };
+
+        AssertError(
+            _validator.Validate(companyLine).Errors,
+            "company",
+            ResumeDocumentValidator.BracketedCompanyCode);
+        AssertError(
+            _validator.Validate(hiringCompany).Errors,
+            "company",
+            ResumeDocumentValidator.BracketedCompanyCode);
+    }
+
+    [Theory]
+    [InlineData("Tempus AI")]
+    [InlineData("Tempus AI [Remote]")]
+    [InlineData("")]
+    public void Validate_AcceptsCompanyThatIsNotEnclosedInBrackets(string company)
+    {
+        var resume = ValidResume() with
+        {
+            Experience = [new ResumeExperience { Role = "Engineer", Company = company }]
+        };
+
+        Assert.True(_validator.Validate(resume).IsValid);
+    }
+
     [Fact]
     public void Validate_AcceptsRealDisplayRoleWhenCanonicalRoleIsBlank()
     {

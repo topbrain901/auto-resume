@@ -1,4 +1,5 @@
 using RorexAutoResume.Core.Json;
+using RorexAutoResume.Core.Validation;
 
 namespace RorexAutoResume.Tests;
 
@@ -249,5 +250,24 @@ public sealed class ResumeResponseParserTests
         Assert.Null(document);
         Assert.Contains("2 balanced JSON object candidate(s)", error);
         Assert.Contains("name", error);
+    }
+
+    [Theory]
+    [InlineData("[Tempus AI]")]
+    [InlineData("[ ]")]
+    [InlineData("[]")]
+    [InlineData("[any employer at all]")]
+    public void TryParse_RejectsCompanyEnclosedInBrackets(string company)
+    {
+        var response =
+            $$"""
+            {"name":"Andrew Smith","experience":[{"role":"Engineer","company":"{{company}}"}]}
+            """;
+
+        var success = _parser.TryParse(response, out var document, out var error);
+
+        Assert.False(success);
+        Assert.Null(document);
+        Assert.True(ResumeDocumentValidator.IndicatesBracketedCompany(error));
     }
 }

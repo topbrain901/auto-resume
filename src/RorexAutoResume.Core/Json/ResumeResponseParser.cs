@@ -84,7 +84,7 @@ public sealed class ResumeResponseParser
             {
                 var validationMessage = string.Join(
                     " ",
-                    validation.Errors.Select(item => $"{item.Field}: {item.Message}"));
+                    validation.Errors.Select(item => $"{item.Field} ({item.Code}): {item.Message}"));
                 failures.Add(DescribeFailure(index, candidate, validationMessage));
                 continue;
             }

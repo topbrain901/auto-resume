@@ -121,6 +121,21 @@ public sealed class TailorWorkerThrottleException : InvalidOperationException
 public sealed class TailorWorkerLoginRequiredException(string message)
     : InvalidOperationException(message);
 
+/// <summary>
+/// ChatGPT returned a company name wrapped in square brackets. Another
+/// generation can return that company without brackets, so the job is retried.
+/// </summary>
+public sealed class TailorWorkerBracketedCompanyException : InvalidOperationException
+{
+    public TailorWorkerBracketedCompanyException(string message, string? parserError = null)
+        : base(message)
+    {
+        ParserError = parserError;
+    }
+
+    public string? ParserError { get; }
+}
+
 public sealed record ArtifactGenerationRequest(
     Guid JobId,
     string Company,

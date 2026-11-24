@@ -98,6 +98,49 @@ public sealed class JobDispatcherConcurrencyTests
     }
 
     [Fact]
+    public async Task BracketedCompany_RequestsTheResumeAgain()
+    {
+        using var temporary = new TemporaryDirectory();
+        await using var repository =
+            new SqliteTailorJobRepository(Path.Combine(temporary.Path, "jobs.db"));
+        var job = InfrastructureTestData.Job("bracketed-company");
+        job.Queue(DateTimeOffset.UtcNow);
+        await repository.AddAsync(job);
+        var worker = new BracketedCompanyWorker();
+        await using var dispatcher = new JobDispatcher(
+            repository,
+            new NeverReachedArtifactGenerator(),
+            [worker],
+            new ExponentialBackoffRetryPolicy(new RetryPolicyOptions
+            {
+                MaximumAttempts = 2,
+                BaseDelay = TimeSpan.FromMilliseconds(1),
+                MaximumDelay = TimeSpan.FromMilliseconds(1),
+                JitterRatio = 0
+            }),
+            pollInterval: TimeSpan.FromMilliseconds(10),
+            workerTimeout: TimeSpan.FromSeconds(2));
+
+        await dispatcher.StartAsync();
+        await dispatcher.EnqueueAsync(job.Id);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        TailorJob? result;
+        do
+        {
+            await Task.Delay(10, timeout.Token);
+            result = await repository.GetAsync(job.Id, timeout.Token);
+        }
+        while (result is not null && !result.IsTerminal);
+
+        await dispatcher.StopAsync();
+        Assert.NotNull(result);
+        Assert.Equal(TailorJobStatus.Failed, result!.Status);
+        Assert.Equal(2, result.Attempt);
+        Assert.Equal(2, worker.Executions);
+        Assert.Contains("brackets", result.LastError, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task ArtifactRetry_ReusesPersistedResumeWithoutCallingChatGptAgain()
     {
         using var temporary = new TemporaryDirectory();
@@ -301,6 +344,21 @@ public sealed class JobDispatcherConcurrencyTests
             Executions++;
             throw new TailorWorkerInvalidResponseException(
                 "The stable response did not contain a valid resume.");
+        }
+    }
+
+    private sealed class BracketedCompanyWorker : ITailorWorker
+    {
+        internal int Executions { get; private set; }
+
+        public Task<TailorWorkerResult> ExecuteAsync(
+            TailorWorkerRequest request,
+            IProgress<WorkerProgress>? progress = null,
+            CancellationToken cancellationToken = default)
+        {
+            Executions++;
+            throw new TailorWorkerBracketedCompanyException(
+                "ChatGPT enclosed a company name in brackets. The resume will be requested again.");
         }
     }
 

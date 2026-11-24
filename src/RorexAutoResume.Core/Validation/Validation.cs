@@ -182,6 +182,8 @@ public sealed class SubmitTailorJobRequestValidator : IValidator<SubmitTailorJob
 
 public sealed partial class ResumeDocumentValidator : IValidator<ResumeDocument>
 {
+    public const string BracketedCompanyCode = "bracketed_company";
+
     private static readonly string[] PlaceholderFragments =
     [
         "[Job Title",
@@ -211,6 +213,14 @@ public sealed partial class ResumeDocumentValidator : IValidator<ResumeDocument>
         if (ContainsKnownPlaceholder(value))
         {
             errors.Add(new("$", "placeholder", "The resume contains unresolved template placeholders."));
+        }
+
+        if (HasBracketedCompany(value))
+        {
+            errors.Add(new(
+                "company",
+                BracketedCompanyCode,
+                "A company name is enclosed in brackets. The resume must be requested again."));
         }
 
         var experience = value.Experience ?? [];
@@ -250,6 +260,60 @@ public sealed partial class ResumeDocumentValidator : IValidator<ResumeDocument>
         }
 
         return ValidationResult.FromErrors(errors);
+    }
+
+    /// <summary>
+    /// True when a parser or validation message reports a company wrapped in
+    /// square brackets. The text inside the brackets does not matter.
+    /// </summary>
+    public static bool IndicatesBracketedCompany(string? parserError) =>
+        parserError?.Contains(BracketedCompanyCode, StringComparison.Ordinal) == true;
+
+    /// <summary>
+    /// True when the whole company value is wrapped in square brackets, such
+    /// as "[Tempus AI]", "[ ]", or "[]". A company line whose company segment
+    /// is wrapped, such as "[Tempus AI] | Remote", is included.
+    /// </summary>
+    public static bool IsBracketEnclosed(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return false;
+        }
+
+        var text = value.Trim();
+        if (text.Length >= 2 && text[0] == '[' && text[^1] == ']')
+        {
+            return true;
+        }
+
+        var separator = text.IndexOf('|');
+        return separator > 0 && IsWholeValueBracketed(text[..separator]);
+    }
+
+    private static bool IsWholeValueBracketed(string value)
+    {
+        var text = value.Trim();
+        return text.Length >= 2 && text[0] == '[' && text[^1] == ']';
+    }
+
+    private static bool HasBracketedCompany(ResumeDocument value)
+    {
+        if (IsBracketEnclosed(value.ExtractionContext?.JdCompany))
+        {
+            return true;
+        }
+
+        return (value.Experience ?? []).Any(entry =>
+            entry is not null && IsBracketEnclosed(PrintedCompany(entry)));
+    }
+
+    private static string PrintedCompany(ResumeExperience entry)
+    {
+        var company = entry.Company?.Trim() ?? string.Empty;
+        return company.Length > 0
+            ? company
+            : entry.CompanyLine?.Trim() ?? string.Empty;
     }
 
     private static bool ContainsKnownPlaceholder(ResumeDocument value)

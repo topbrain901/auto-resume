@@ -7,6 +7,7 @@ using Microsoft.Web.WebView2.Wpf;
 using RorexAutoResume.Core.Abstractions;
 using RorexAutoResume.Core.Domain;
 using RorexAutoResume.Core.Json;
+using RorexAutoResume.Core.Validation;
 
 namespace RorexAutoResume.App;
 
@@ -158,7 +159,7 @@ public sealed class ChatGptWebViewWorker : ITailorWorker, IDisposable
                     out var parserError) ||
                 document is null)
             {
-                throw CreateInvalidResponseException(parserError);
+                throw CreateParseFailureException(parserError);
             }
 
             progress?.Report(new(95, "resume_validated", "Resume JSON passed schema validation."));
@@ -465,7 +466,7 @@ public sealed class ChatGptWebViewWorker : ITailorWorker, IDisposable
                             return state.Text;
                         }
 
-                        throw CreateInvalidResponseException(parserError);
+                        throw CreateParseFailureException(parserError);
                     }
 
                     await Task.Delay(TimeSpan.FromMilliseconds(300), cancellationToken);
@@ -514,7 +515,7 @@ public sealed class ChatGptWebViewWorker : ITailorWorker, IDisposable
                     !string.IsNullOrWhiteSpace(final.Text))
                 {
                     _resumeParser.TryParse(final.Text, out _, out var parserError);
-                    throw CreateInvalidResponseException(parserError);
+                    throw CreateParseFailureException(parserError);
                 }
 
                 throw new TimeoutException(
@@ -596,10 +597,15 @@ public sealed class ChatGptWebViewWorker : ITailorWorker, IDisposable
                 $"Adapter: {ChatGptDomAdapter.Version}",
                 $"Error: {Sanitize(exception.Message, 2000)}"
             };
-            if (exception is TailorWorkerInvalidResponseException invalid &&
-                !string.IsNullOrWhiteSpace(invalid.ParserError))
+            var parserError = exception switch
             {
-                summaryLines.Add($"Parser error: {Sanitize(invalid.ParserError, 8000)}");
+                TailorWorkerInvalidResponseException invalid => invalid.ParserError,
+                TailorWorkerBracketedCompanyException bracketed => bracketed.ParserError,
+                _ => null
+            };
+            if (!string.IsNullOrWhiteSpace(parserError))
+            {
+                summaryLines.Add($"Parser error: {Sanitize(parserError, 8000)}");
             }
 
             var summary = string.Join(Environment.NewLine, summaryLines);
@@ -783,11 +789,19 @@ public sealed class ChatGptWebViewWorker : ITailorWorker, IDisposable
             ThrottleCooldown,
             Sanitize(reason, 300));
 
-    private static TailorWorkerInvalidResponseException CreateInvalidResponseException(
-        string? parserError) =>
-        new(
+    private static Exception CreateParseFailureException(string? parserError)
+    {
+        if (ResumeDocumentValidator.IndicatesBracketedCompany(parserError))
+        {
+            return new TailorWorkerBracketedCompanyException(
+                "ChatGPT enclosed a company name in brackets. The resume will be requested again.",
+                Sanitize(parserError, 2000));
+        }
+
+        return new TailorWorkerInvalidResponseException(
             "ChatGPT completed a stable response, but it did not contain schema-valid resume JSON.",
             Sanitize(parserError, 2000));
+    }
 
     private static string? Sanitize(string? value, int maximum)
     {
