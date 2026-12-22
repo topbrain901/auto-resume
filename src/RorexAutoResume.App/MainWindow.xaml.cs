@@ -186,6 +186,42 @@ public partial class MainWindow : Window
             initialProjectUrl = settings.ChatGptProjectUrl;
         }
 
+        // Saving from Settings rebuilds the browsers while another tab is shown.
+        // Return there once they are ready.
+        var returnTab = MainTabs.SelectedItem;
+        try
+        {
+            await CreateWebViewsAsync(settings, initialProjectUrl, cancellationToken);
+        }
+        finally
+        {
+            if (!_isClosing &&
+                returnTab is not null &&
+                ReferenceEquals(MainTabs.SelectedItem, DashboardTab))
+            {
+                MainTabs.SelectedItem = returnTab;
+            }
+        }
+    }
+
+    /// <summary>
+    /// The browsers live on the Dashboard tab, and a WebView2 control does not
+    /// finish initializing until it has a window, which only happens while its
+    /// tab is shown. Without this, a restart started from Settings waits forever.
+    /// </summary>
+    private void ShowBrowserHost()
+    {
+        if (!ReferenceEquals(MainTabs.SelectedItem, DashboardTab))
+        {
+            MainTabs.SelectedItem = DashboardTab;
+        }
+    }
+
+    private async Task CreateWebViewsAsync(
+        InfrastructureAppSettings settings,
+        string initialProjectUrl,
+        CancellationToken cancellationToken)
+    {
         Directory.CreateDirectory(settings.SharedWebViewUserDataDirectory);
         var browserArguments = ProxyConfiguration.BuildBrowserArguments(settings.Proxy);
         var environmentOptions = new CoreWebView2EnvironmentOptions
@@ -208,6 +244,7 @@ public partial class MainWindow : Window
         };
         Panel.SetZIndex(pdfView, -100);
         PreviewHost.Children.Add(pdfView);
+        ShowBrowserHost();
         await pdfView.EnsureCoreWebView2Async(_webViewEnvironment);
         _pdfView = pdfView;
 
@@ -222,6 +259,8 @@ public partial class MainWindow : Window
             };
             Panel.SetZIndex(view, number == 1 ? 100 : 0);
             PreviewHost.Children.Add(view);
+            // Shown again for each worker in case the tab was changed meanwhile.
+            ShowBrowserHost();
             await view.EnsureCoreWebView2Async(_webViewEnvironment);
             var core = view.CoreWebView2;
             ConfigureBrowser(core, settings.Proxy, _proxyCredentials);
@@ -1185,6 +1224,7 @@ public partial class MainWindow : Window
                 .SaveAsync(value, _lifetime.Token);
             _settings = value;
             _proxyCredentials = credentials;
+            SettingsResultText.Text = "Saved. Restarting browser workers and service…";
             await RestartBrowserRuntimeAsync(_lifetime.Token);
             ProxyPasswordBox.Password = string.Empty;
             SettingsResultText.Text = "Saved. Browser workers and service restarted.";
