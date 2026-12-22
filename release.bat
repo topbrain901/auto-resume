@@ -45,7 +45,7 @@ if errorlevel 1 goto :failed
 
 echo [3/4] Adding setup instructions...
 (
-    echo ROREX AUTO RESUME - PORTABLE SETUP
+    echo PAUL AUTO RESUME - PORTABLE SETUP
     echo.
     echo Requirements
     echo - 64-bit Windows 10 or Windows 11

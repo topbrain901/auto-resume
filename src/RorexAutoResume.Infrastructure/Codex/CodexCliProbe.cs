@@ -46,7 +46,7 @@ public static class CodexCliProbe
             }
 
             var lastMessage = Path.Combine(directory, "last-message.txt");
-            var arguments = CodexCliCommand.BuildArguments(workspace, lastMessage, settings.Model);
+            var arguments = CodexCliCommand.BuildArguments(workspace, lastMessage, settings.Model, settings.ReasoningEffort);
             var exec = await RunAsync(executable, arguments, workspace, ProbePrompt, TimeSpan.FromMinutes(3), cancellationToken)
                 .ConfigureAwait(false);
             string? failure = null;
@@ -61,6 +61,10 @@ public static class CodexCliProbe
             }
 
             var model = string.IsNullOrWhiteSpace(settings.Model) ? "the model in ~/.codex/config.toml" : settings.Model.Trim();
+            if (!string.IsNullOrWhiteSpace(settings.ReasoningEffort))
+            {
+                model += $" ({settings.ReasoningEffort.Trim()} reasoning)";
+            }
             if (exec.ExitCode != 0 || failure is not null)
             {
                 var error = CodexCliCommand.ClassifyFailure(failure ?? FirstLine(exec.Error), exec.ExitCode);

@@ -91,6 +91,7 @@ public partial class MainWindow : Window
         CustomizeCandidateCombo.ItemsSource = _candidateProjects;
         CustomizeCandidateCombo.DisplayMemberPath = nameof(CandidateProjectRowViewModel.DisplayName);
         LoadResumeFonts();
+        InitializeTheme();
     }
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
@@ -721,6 +722,7 @@ public partial class MainWindow : Window
             ? CodexCliCommand.DefaultExecutable
             : codex.ExecutablePath;
         CodexModelTextBox.Text = codex.Model;
+        SelectCodexReasoningEffort(codex.ReasoningEffort);
         ProxyEnabledCheckBox.IsChecked = settings.Proxy.Enabled;
         ProxySchemeCombo.SelectedIndex =
             settings.Proxy.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
@@ -832,11 +834,71 @@ public partial class MainWindow : Window
             }
         }
 
+        var reasoningEffort =
+            ((CodexReasoningEffortCombo.SelectedItem as ComboBoxItem)?.Tag as string ?? string.Empty).Trim();
+        if (reasoningEffort.Length > 0)
+        {
+            try
+            {
+                CodexCliCommand.ValidateReasoningEffort(reasoningEffort);
+            }
+            catch (TailorWorkerConfigurationException exception)
+            {
+                throw new ArgumentException(exception.Message);
+            }
+        }
+
         return new CodexCliSettings
         {
             ExecutablePath = executable,
-            Model = model
+            Model = model,
+            ReasoningEffort = reasoningEffort
         };
+    }
+
+    private void SelectCodexReasoningEffort(string? value)
+    {
+        var effort = value?.Trim().ToLowerInvariant() ?? string.Empty;
+        var match = CodexReasoningEffortCombo.Items
+            .OfType<ComboBoxItem>()
+            .FirstOrDefault(item => string.Equals(item.Tag as string, effort, StringComparison.Ordinal));
+        if (match is null)
+        {
+            // Keep a level saved outside this list (for example a model-specific one).
+            match = new ComboBoxItem { Content = effort, Tag = effort };
+            CodexReasoningEffortCombo.Items.Add(match);
+        }
+
+        CodexReasoningEffortCombo.SelectedItem = match;
+    }
+
+    /// <summary>
+    /// A scrollable text box swallows the mouse wheel even when it cannot scroll
+    /// further. Hand the wheel to the Settings page at its top and bottom.
+    /// </summary>
+    private void NestedScroll_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (e.Handled || sender is not TextBox box)
+        {
+            return;
+        }
+
+        var atTop = box.VerticalOffset <= 0;
+        var atBottom = box.VerticalOffset + box.ViewportHeight >= box.ExtentHeight - 1;
+        if ((e.Delta > 0 && !atTop) || (e.Delta < 0 && !atBottom))
+        {
+            return;
+        }
+
+        e.Handled = true;
+        if (VisualTreeHelper.GetParent(box) is UIElement parent)
+        {
+            parent.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta)
+            {
+                RoutedEvent = UIElement.MouseWheelEvent,
+                Source = box
+            });
+        }
     }
 
     private IReadOnlyList<CandidateProjectSettings> ReadCandidateProjects()
@@ -1004,8 +1066,7 @@ public partial class MainWindow : Window
     private async void TestCodex_Click(object sender, RoutedEventArgs e)
     {
         TestCodexButton.IsEnabled = false;
-        CodexTestResultText.Foreground = new SolidColorBrush(
-            (Color)ColorConverter.ConvertFromString("#94A3B8"));
+        SetThemeBrush(CodexTestResultText, TextBlock.ForegroundProperty, "Theme.TextMuted");
         CodexTestResultText.Text = "Checking Codex CLI and sending a one-line test prompt…";
         try
         {
@@ -1014,8 +1075,7 @@ public partial class MainWindow : Window
                 _settings?.Runtime.DataDirectory ?? _bootstrapDataDirectory,
                 "codex");
             var result = await CodexCliProbe.RunAsync(codex, workRoot, _lifetime.Token);
-            CodexTestResultText.Foreground = new SolidColorBrush(
-                (Color)ColorConverter.ConvertFromString(result.IsSuccess ? "#86EFAC" : "#FCA5A5"));
+            SetThemeBrush(CodexTestResultText, TextBlock.ForegroundProperty, result.IsSuccess ? "Theme.SuccessText" : "Theme.DangerText");
             CodexTestResultText.Text = result.Message;
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
@@ -1023,8 +1083,7 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            CodexTestResultText.Foreground = new SolidColorBrush(
-                (Color)ColorConverter.ConvertFromString("#FCA5A5"));
+            SetThemeBrush(CodexTestResultText, TextBlock.ForegroundProperty, "Theme.DangerText");
             CodexTestResultText.Text = exception.Message;
         }
         finally
@@ -1078,15 +1137,13 @@ public partial class MainWindow : Window
     private async void TestProxy_Click(object sender, RoutedEventArgs e)
     {
         TestProxyButton.IsEnabled = false;
-        ProxyTestResultText.Foreground = new SolidColorBrush(
-            (Color)ColorConverter.ConvertFromString("#94A3B8"));
+        SetThemeBrush(ProxyTestResultText, TextBlock.ForegroundProperty, "Theme.TextMuted");
         ProxyTestResultText.Text = "Testing unsaved proxy settings…";
         try
         {
             var proxy = ReadProxySettingsForTest(out var credentials);
             var result = await _proxyProbeService.ProbeAsync(proxy, credentials, _lifetime.Token);
-            ProxyTestResultText.Foreground = new SolidColorBrush(
-                (Color)ColorConverter.ConvertFromString(result.IsSuccess ? "#86EFAC" : "#FCA5A5"));
+            SetThemeBrush(ProxyTestResultText, TextBlock.ForegroundProperty, result.IsSuccess ? "Theme.SuccessText" : "Theme.DangerText");
             ProxyTestResultText.Text = result.ToDisplayText();
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
@@ -1094,8 +1151,7 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            ProxyTestResultText.Foreground = new SolidColorBrush(
-                (Color)ColorConverter.ConvertFromString("#FCA5A5"));
+            SetThemeBrush(ProxyTestResultText, TextBlock.ForegroundProperty, "Theme.DangerText");
             ProxyTestResultText.Text = exception.Message;
         }
         finally
@@ -1792,7 +1848,7 @@ public partial class MainWindow : Window
             MessageBox.Show(
                 this,
                 "Only completed, failed, or cancelled jobs can be deleted. Cancel active jobs first.",
-                "Rorex Auto Resume",
+                "Paul Auto Resume",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
             return;
@@ -1917,7 +1973,7 @@ public partial class MainWindow : Window
             return row;
         }
 
-        MessageBox.Show(this, "Select a job first.", "Rorex Auto Resume", MessageBoxButton.OK, MessageBoxImage.Information);
+        MessageBox.Show(this, "Select a job first.", "Paul Auto Resume", MessageBoxButton.OK, MessageBoxImage.Information);
         return null;
     }
 
@@ -1978,10 +2034,8 @@ public partial class MainWindow : Window
     private void ShowApiState(bool running, string message)
     {
         ApiStatusText.Text = running ? "API READY" : "API STOPPED";
-        ApiStatusText.Foreground = new SolidColorBrush(
-            (Color)ColorConverter.ConvertFromString(running ? "#86EFAC" : "#FCA5A5"));
-        ApiBadge.Background = new SolidColorBrush(
-            (Color)ColorConverter.ConvertFromString(running ? "#153A2A" : "#3F1D24"));
+        SetThemeBrush(ApiStatusText, TextBlock.ForegroundProperty, running ? "Theme.SuccessText" : "Theme.DangerText");
+        SetThemeBrush(ApiBadge, Border.BackgroundProperty, running ? "Theme.SuccessBackground" : "Theme.DangerBackground");
         StartStopButton.Content = running ? "Stop service" : "Start service";
         SetStatus(message);
     }

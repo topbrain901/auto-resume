@@ -93,7 +93,11 @@ public sealed class CodexCliTailorWorker : ITailorWorker
         var run = new RunState();
         try
         {
-            var arguments = CodexCliCommand.BuildArguments(workspace, lastMessagePath, settings.Model);
+            var arguments = CodexCliCommand.BuildArguments(
+                workspace,
+                lastMessagePath,
+                settings.Model,
+                settings.ReasoningEffort);
             progress?.Report(new(
                 5,
                 "codex_starting",
@@ -130,6 +134,11 @@ public sealed class CodexCliTailorWorker : ITailorWorker
             if (!string.IsNullOrWhiteSpace(settings.Model))
             {
                 metadata["model"] = settings.Model.Trim();
+            }
+
+            if (!string.IsNullOrWhiteSpace(settings.ReasoningEffort))
+            {
+                metadata["reasoning_effort"] = settings.ReasoningEffort.Trim();
             }
 
             return new TailorWorkerResult(document, response, metadata);
@@ -298,6 +307,7 @@ public sealed class CodexCliTailorWorker : ITailorWorker
                 $"Adapter: {AdapterName}",
                 $"Executable: {settings.ExecutablePath}",
                 $"Model: {(string.IsNullOrWhiteSpace(settings.Model) ? "(Codex default)" : settings.Model)}",
+                $"Reasoning effort: {(string.IsNullOrWhiteSpace(settings.ReasoningEffort) ? "(Codex default)" : settings.ReasoningEffort)}",
                 $"Error: {CodexCliCommand.Sanitize(exception.Message, 2000)}"
             };
             var parserError = exception switch

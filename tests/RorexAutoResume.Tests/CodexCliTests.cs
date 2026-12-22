@@ -26,11 +26,33 @@ public sealed class CodexCliCommandTests
     }
 
     [Fact]
-    public void BuildArguments_OmitsModelWhenBlank()
+    public void BuildArguments_OmitsModelAndReasoningEffortWhenBlank()
     {
-        var arguments = CodexCliCommand.BuildArguments(@"C:\work", @"C:\work\last.txt", "  ");
+        var arguments = CodexCliCommand.BuildArguments(@"C:\work", @"C:\work\last.txt", "  ", " ");
 
         Assert.DoesNotContain("--model", arguments);
+        Assert.DoesNotContain("--config", arguments);
+    }
+
+    [Fact]
+    public void BuildArguments_OverridesReasoningEffortBeforeThePrompt()
+    {
+        var arguments = CodexCliCommand.BuildArguments(@"C:\work", @"C:\work\last.txt", null, " High ");
+
+        var index = arguments.ToList().IndexOf("--config");
+        Assert.True(index > 0);
+        Assert.Equal("model_reasoning_effort=high", arguments[index + 1]);
+        Assert.Equal("-", arguments[^1]);
+    }
+
+    [Theory]
+    [InlineData("very high")]
+    [InlineData("high\"")]
+    [InlineData("x;y")]
+    public void BuildArguments_RejectsInvalidReasoningEffort(string effort)
+    {
+        Assert.Throws<TailorWorkerConfigurationException>(
+            () => CodexCliCommand.BuildArguments(@"C:\work", @"C:\work\last.txt", null, effort));
     }
 
     [Theory]
@@ -307,6 +329,8 @@ public sealed class CodexCliTailorWorkerTests : IDisposable
         Assert.Contains("Senior Backend Engineer at Acme", prompt);
         var arguments = File.ReadAllLines(Path.Combine(_directory.FullName, "captured-args.txt"));
         Assert.Contains("read-only", arguments);
+        Assert.Contains("model_reasoning_effort=low", arguments);
+        Assert.Equal("low", result.Metadata["reasoning_effort"]);
         Assert.Equal("-", arguments[^1]);
         Assert.Contains(progress, value => value.Stage == "resume_validated");
         Assert.False(Directory.Exists(Path.Combine(_directory.FullName, "work", "runs")) &&
@@ -347,7 +371,7 @@ public sealed class CodexCliTailorWorkerTests : IDisposable
     private CodexCliTailorWorker CreateWorker(string model, string prompt) =>
         new(
             1,
-            () => new CodexCliSettings { ExecutablePath = _executable, Model = model },
+            () => new CodexCliSettings { ExecutablePath = _executable, Model = model, ReasoningEffort = "low" },
             _ => prompt,
             Path.Combine(_directory.FullName, "work"),
             Path.Combine(_directory.FullName, "diagnostics"),

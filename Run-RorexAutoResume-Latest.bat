@@ -11,12 +11,12 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo Building and running the latest Rorex Auto Resume source...
+echo Building and running the latest Paul Auto Resume source...
 dotnet run --project "%~dp0src\RorexAutoResume.App\RorexAutoResume.App.csproj" -c Release
 
 if errorlevel 1 (
     echo.
-    echo Rorex Auto Resume stopped with an error.
+    echo Paul Auto Resume stopped with an error.
     pause
     exit /b 1
 )

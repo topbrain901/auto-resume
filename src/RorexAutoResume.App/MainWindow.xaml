@@ -1,27 +1,18 @@
 ﻿<Window x:Class="RorexAutoResume.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Rorex Auto Resume" Height="900" Width="1440" MinHeight="640" MinWidth="920"
-        Icon="Assets/rorex-brand.ico" WindowStartupLocation="CenterScreen"
-        Background="#0B1120" Foreground="#E5E7EB" FontFamily="Segoe UI" FontSize="13"
+        Title="Paul Auto Resume" Height="900" Width="1440" MinHeight="640" MinWidth="920"
+        Icon="Assets/paul-brand.ico" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Theme.Window}" Foreground="{DynamicResource Theme.Text}" FontFamily="Segoe UI" FontSize="13"
         UseLayoutRounding="True" Loaded="Window_Loaded" Closing="Window_Closing">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
-        <SolidColorBrush x:Key="Panel" Color="#111827"/>
-        <SolidColorBrush x:Key="Raised" Color="#172033"/>
-        <SolidColorBrush x:Key="Accent" Color="#D4AF37"/>
-        <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#0F172A"/>
-        <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="#F8FAFC"/>
-        <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#172033"/>
-        <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#F8FAFC"/>
-        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#334155"/>
-        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#F6E27A"/>
-        <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#E5E7EB"/></Style>
-        <Style TargetType="Label"><Setter Property="Foreground" Value="#CBD5E1"/><Setter Property="Padding" Value="0,7,8,4"/></Style>
+        <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/></Style>
+        <Style TargetType="Label"><Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/><Setter Property="Padding" Value="0,7,8,4"/></Style>
         <Style TargetType="ToolTip">
-            <Setter Property="Foreground" Value="#F8FAFC"/>
-            <Setter Property="Background" Value="#172033"/>
-            <Setter Property="BorderBrush" Value="#D4AF37"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextStrong}"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.Raised}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
             <Setter Property="MaxWidth" Value="480"/>
             <Setter Property="OverridesDefaultStyle" Value="True"/>
             <Setter Property="Template">
@@ -37,12 +28,12 @@
             </Setter>
         </Style>
         <Style TargetType="TextBox">
-            <Setter Property="Background" Value="#0F172A"/><Setter Property="Foreground" Value="#F8FAFC"/>
-            <Setter Property="BorderBrush" Value="#334155"/><Setter Property="CaretBrush" Value="White"/><Setter Property="Padding" Value="8,6"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.Surface}"/><Setter Property="Foreground" Value="{DynamicResource Theme.TextStrong}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderStrong}"/><Setter Property="CaretBrush" Value="{DynamicResource Theme.TextStrong}"/><Setter Property="Padding" Value="8,6"/>
         </Style>
         <Style TargetType="ComboBox">
-            <Setter Property="Background" Value="#0F172A"/><Setter Property="Foreground" Value="#F8FAFC"/>
-            <Setter Property="BorderBrush" Value="#334155"/><Setter Property="Padding" Value="6,4"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.Surface}"/><Setter Property="Foreground" Value="{DynamicResource Theme.TextStrong}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderStrong}"/><Setter Property="Padding" Value="6,4"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ComboBox">
@@ -51,25 +42,25 @@
                                           IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                                 <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
-                                        <Border x:Name="ToggleBorder" Background="#0F172A" BorderBrush="#475569"
+                                        <Border x:Name="ToggleBorder" Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.BorderStrong}"
                                                 BorderThickness="1" CornerRadius="3">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="30"/>
                                                 </Grid.ColumnDefinitions>
-                                                <Border Grid.Column="1" Background="#172033" CornerRadius="0,3,3,0"/>
-                                                <Path Grid.Column="1" Data="M 0 0 L 4 4 L 8 0" Stroke="#CBD5E1"
+                                                <Border Grid.Column="1" Background="{DynamicResource Theme.Raised}" CornerRadius="0,3,3,0"/>
+                                                <Path Grid.Column="1" Data="M 0 0 L 4 4 L 8 0" Stroke="{DynamicResource Theme.TextSecondary}"
                                                       StrokeThickness="1.5" HorizontalAlignment="Center"
                                                       VerticalAlignment="Center"/>
                                             </Grid>
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="ToggleBorder" Property="BorderBrush" Value="#D4AF37"/>
+                                                <Setter TargetName="ToggleBorder" Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
                                             </Trigger>
                                             <Trigger Property="IsChecked" Value="True">
-                                                <Setter TargetName="ToggleBorder" Property="BorderBrush" Value="#F6E27A"/>
+                                                <Setter TargetName="ToggleBorder" Property="BorderBrush" Value="{DynamicResource Theme.AccentText}"/>
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -79,10 +70,12 @@
                                               HorizontalAlignment="Left" IsHitTestVisible="False"
                                               Content="{TemplateBinding SelectionBoxItem}"
                                               ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                              TextElement.Foreground="#F8FAFC"/>
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                              ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                              TextElement.Foreground="{DynamicResource Theme.TextStrong}"/>
                             <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
                                    AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
-                                <Border Background="#0F172A" BorderBrush="#475569" BorderThickness="1"
+                                <Border Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.BorderStrong}" BorderThickness="1"
                                         MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
                                         MaxHeight="300">
                                     <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -96,28 +89,102 @@
             </Setter>
         </Style>
         <Style TargetType="ComboBoxItem">
-            <Setter Property="Background" Value="#0F172A"/><Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.Surface}"/><Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
             <Setter Property="Padding" Value="9,6"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#1E293B"/><Setter Property="Foreground" Value="#F8FAFC"/>
+                    <Setter Property="Background" Value="{DynamicResource Theme.RaisedHover}"/><Setter Property="Foreground" Value="{DynamicResource Theme.TextStrong}"/>
                 </Trigger>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#334155"/><Setter Property="Foreground" Value="#F6E27A"/>
+                    <Setter Property="Background" Value="{DynamicResource Theme.Selection}"/><Setter Property="Foreground" Value="{DynamicResource Theme.AccentText}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
         <Style TargetType="Button">
-            <Setter Property="Background" Value="#243147"/><Setter Property="Foreground" Value="#F8FAFC"/>
-            <Setter Property="BorderBrush" Value="#3A4B67"/><Setter Property="Padding" Value="12,7"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.Button}"/><Setter Property="Foreground" Value="{DynamicResource Theme.TextStrong}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderStrong}"/><Setter Property="Padding" Value="12,7"/>
             <Setter Property="Margin" Value="0,0,7,0"/><Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+            <!-- A themed template: the default Windows chrome paints a light-blue
+                 hover that does not fit either mode. -->
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4"
+                                Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              RecognizesAccessKey="True"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Theme.ButtonHover}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Theme.Selection}"/>
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
         <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="Background" Value="#2563EB"/><Setter Property="BorderBrush" Value="#3B82F6"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.Primary}"/><Setter Property="BorderBrush" Value="{DynamicResource Theme.PrimaryBorder}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.OnPrimary}"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Theme.PrimaryHover}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource Theme.PrimaryBorder}"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource Theme.PrimaryBorder}"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
+        <!-- Brand mark, drawn from paul.svg so it stays sharp at any size. -->
+        <DrawingImage x:Key="PaulLogo">
+            <DrawingImage.Drawing>
+                <DrawingGroup>
+                    <DrawingGroup.ClipGeometry>
+                        <RectangleGeometry Rect="0,0,32,32"/>
+                    </DrawingGroup.ClipGeometry>
+                    <GeometryDrawing>
+                        <GeometryDrawing.Brush>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Offset="0" Color="#2B88D8"/>
+                                <GradientStop Offset="1" Color="#0F548C"/>
+                            </LinearGradientBrush>
+                        </GeometryDrawing.Brush>
+                        <GeometryDrawing.Geometry>
+                            <RectangleGeometry Rect="0,0,32,32" RadiusX="7" RadiusY="7"/>
+                        </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="#FFFFFF" Geometry="M10,7.5 h7.2 a6,6 0 0 1 0,12 H13.6 V25 H10 z"/>
+                    <GeometryDrawing Brush="#1A6FB5" Geometry="M13.6,11 v5 h3.5 a2.5,2.5 0 0 0 0,-5 z"/>
+                    <GeometryDrawing Geometry="M17.5,22.4 l2.3,2.3 l4.7,-4.9">
+                        <GeometryDrawing.Pen>
+                            <Pen Brush="#9FD8FF" Thickness="2.2" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/>
+                        </GeometryDrawing.Pen>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingImage.Drawing>
+        </DrawingImage>
         <Style TargetType="TabItem">
-            <Setter Property="Foreground" Value="#CBD5E1"/><Setter Property="Background" Value="#0F172A"/>
-            <Setter Property="BorderBrush" Value="#334155"/><Setter Property="Padding" Value="18,10"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/><Setter Property="Background" Value="{DynamicResource Theme.Surface}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderStrong}"/><Setter Property="Padding" Value="18,10"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
@@ -130,12 +197,12 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="TabBorder" Property="Background" Value="#172033"/>
+                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource Theme.Raised}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="TabBorder" Property="Background" Value="#1E293B"/>
-                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="#D4AF37"/>
-                                <Setter Property="Foreground" Value="#F6E27A"/>
+                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource Theme.RaisedHover}"/>
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Theme.AccentText}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -143,29 +210,29 @@
             </Setter>
         </Style>
         <Style TargetType="DataGrid">
-            <Setter Property="Background" Value="#111827"/><Setter Property="Foreground" Value="#E5E7EB"/>
-            <Setter Property="BorderBrush" Value="#29354A"/><Setter Property="GridLinesVisibility" Value="Horizontal"/>
-            <Setter Property="HorizontalGridLinesBrush" Value="#243047"/><Setter Property="RowBackground" Value="#111827"/>
-            <Setter Property="AlternatingRowBackground" Value="#151F31"/><Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.Panel}"/><Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/><Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource Theme.GridLine}"/><Setter Property="RowBackground" Value="{DynamicResource Theme.Panel}"/>
+            <Setter Property="AlternatingRowBackground" Value="{DynamicResource Theme.RowAlt}"/><Setter Property="HeadersVisibility" Value="Column"/>
             <Setter Property="RowHeight" Value="34"/><Setter Property="ColumnHeaderHeight" Value="36"/>
             <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
             <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
         </Style>
         <Style TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="#1E293B"/><Setter Property="Foreground" Value="#CBD5E1"/>
-            <Setter Property="Padding" Value="8"/><Setter Property="BorderBrush" Value="#334155"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.RaisedHover}"/><Setter Property="Foreground" Value="{DynamicResource Theme.TextSecondary}"/>
+            <Setter Property="Padding" Value="8"/><Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderStrong}"/>
         </Style>
         <Style TargetType="DataGridRow">
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="ToolTip" Value="{Binding HoverText}"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#22304A"/>
-                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                    <Setter Property="Background" Value="{DynamicResource Theme.RowHover}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource Theme.TextStrong}"/>
                 </Trigger>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#334155"/>
-                    <Setter Property="Foreground" Value="#F6E27A"/>
+                    <Setter Property="Background" Value="{DynamicResource Theme.Selection}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource Theme.AccentText}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -177,22 +244,22 @@
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=DataGridRow}}"
                              Value="True">
-                    <Setter Property="Background" Value="#22304A"/>
-                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                    <Setter Property="Background" Value="{DynamicResource Theme.RowHover}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource Theme.TextStrong}"/>
                 </DataTrigger>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#334155"/>
-                    <Setter Property="Foreground" Value="#F6E27A"/>
+                    <Setter Property="Background" Value="{DynamicResource Theme.Selection}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource Theme.AccentText}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
         <Style TargetType="ListBox"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/></Style>
         <Style TargetType="ListBoxItem">
-            <Setter Property="Foreground" Value="#E5E7EB"/><Setter Property="Padding" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/><Setter Property="Padding" Value="0"/>
             <Setter Property="Margin" Value="0,0,0,7"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         </Style>
         <Style x:Key="MetricCard" TargetType="Border">
-            <Setter Property="Background" Value="#0F172A"/><Setter Property="BorderBrush" Value="#29354A"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.Surface}"/><Setter Property="BorderBrush" Value="{DynamicResource Theme.Border}"/>
             <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="6"/>
             <Setter Property="Padding" Value="10,7"/><Setter Property="Margin" Value="0,0,8,0"/>
         </Style>
@@ -200,28 +267,45 @@
 
     <Grid Margin="14">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="12"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-        <Border Background="{StaticResource Panel}" BorderBrush="#29354A" BorderThickness="1" CornerRadius="8" Padding="15">
+        <Border Background="{DynamicResource Theme.Panel}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="8" Padding="15">
             <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal">
-                    <Image Source="Assets/rorex-brand.png" Width="38" Height="38" Stretch="Uniform" Margin="0,0,10,0"/>
+                    <Image Source="{StaticResource PaulLogo}" Width="38" Height="38" Stretch="Uniform" Margin="0,0,10,0"/>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="ROREX" FontWeight="Bold" FontSize="18" Foreground="{StaticResource Accent}"/>
-                        <TextBlock Text="AUTO RESUME" FontWeight="SemiBold" FontSize="10" Foreground="#94A3B8"/>
+                        <TextBlock Text="PAUL" FontWeight="Bold" FontSize="18" Foreground="{DynamicResource Theme.AccentText}"/>
+                        <TextBlock Text="AUTO RESUME" FontWeight="SemiBold" FontSize="10" Foreground="{DynamicResource Theme.TextMuted}"/>
                     </StackPanel>
-                    <Border x:Name="ApiBadge" Background="#3F1D24" CornerRadius="12" Margin="16,0,0,0" Padding="10,4">
-                        <TextBlock x:Name="ApiStatusText" Text="API STOPPED" Foreground="#FCA5A5" FontWeight="SemiBold"/>
+                    <Border x:Name="ApiBadge" Background="{DynamicResource Theme.DangerBackground}" CornerRadius="12" Margin="16,0,0,0" Padding="10,4">
+                        <TextBlock x:Name="ApiStatusText" Text="API STOPPED" Foreground="{DynamicResource Theme.DangerText}" FontWeight="SemiBold"/>
                     </Border>
-                    <TextBlock x:Name="StatusMessageText" Text="Starting…" Foreground="#94A3B8" Margin="14,0,8,0"
+                    <TextBlock x:Name="StatusMessageText" Text="Starting…" Foreground="{DynamicResource Theme.TextMuted}" Margin="14,0,8,0"
                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <ComboBox x:Name="HeaderPaletteCombo" Width="150" Height="34" Margin="0,0,7,0"
+                              ToolTip="Color theme" SelectionChanged="HeaderPaletteCombo_SelectionChanged">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="11" Height="11" Margin="0,0,8,0" VerticalAlignment="Center">
+                                        <Ellipse.Fill>
+                                            <SolidColorBrush Color="{Binding SwatchColor}"/>
+                                        </Ellipse.Fill>
+                                    </Ellipse>
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button x:Name="ThemeModeButton" Click="ThemeModeButton_Click" MinWidth="112"
+                            ToolTip="Switch between dark and light mode"/>
                     <Button x:Name="StartStopButton" Content="Stop service" Click="StartStop_Click"/>
                 </StackPanel>
             </Grid>
         </Border>
 
-        <TabControl Grid.Row="2" Background="#0B1120" BorderBrush="#29354A">
+        <TabControl Grid.Row="2" Background="{DynamicResource Theme.Window}" BorderBrush="{DynamicResource Theme.Border}">
             <TabItem Header="Dashboard">
                 <Grid Margin="10">
                     <Grid.ColumnDefinitions>
@@ -229,7 +313,7 @@
                         <ColumnDefinition Width="6"/>
                         <ColumnDefinition Width="9*" MinWidth="440"/>
                     </Grid.ColumnDefinitions>
-                    <Border Background="{StaticResource Panel}" BorderBrush="#29354A" BorderThickness="1" CornerRadius="7" Padding="11">
+                    <Border Background="{DynamicResource Theme.Panel}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1" CornerRadius="7" Padding="11">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
@@ -238,7 +322,7 @@
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="JOB QUEUE" FontSize="12" FontWeight="SemiBold" Foreground="#94A3B8"
+                                    <TextBlock Text="JOB QUEUE" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextMuted}"
                                                VerticalAlignment="Center" Margin="3,0,12,0"/>
                                     <ComboBox x:Name="JobFilterCombo" Width="140" Height="32"
                                               SelectionChanged="JobFilter_SelectionChanged">
@@ -246,7 +330,7 @@
                                         <ComboBoxItem Content="Running"/><ComboBoxItem Content="Completed"/>
                                         <ComboBoxItem Content="Failed"/><ComboBoxItem Content="Cancelled"/>
                                     </ComboBox>
-                                    <TextBlock x:Name="JobsLoadedText" Foreground="#64748B"
+                                    <TextBlock x:Name="JobsLoadedText" Foreground="{DynamicResource Theme.TextFaint}"
                                                VerticalAlignment="Center" Margin="10,0,0,0"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal">
@@ -259,20 +343,20 @@
                             </Grid>
                             <WrapPanel Grid.Row="1" Margin="0,8,0,8">
                                 <Border Style="{StaticResource MetricCard}">
-                                    <StackPanel Orientation="Horizontal"><TextBlock Text="QUEUE  " Foreground="#94A3B8"/>
-                                        <TextBlock x:Name="QueuedCountText" Text="0" FontWeight="Bold" Foreground="#60A5FA"/></StackPanel>
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="QUEUE  " Foreground="{DynamicResource Theme.TextMuted}"/>
+                                        <TextBlock x:Name="QueuedCountText" Text="0" FontWeight="Bold" Foreground="{DynamicResource Theme.Info}"/></StackPanel>
                                 </Border>
                                 <Border Style="{StaticResource MetricCard}">
-                                    <StackPanel Orientation="Horizontal"><TextBlock Text="RUNNING  " Foreground="#94A3B8"/>
-                                        <TextBlock x:Name="RunningCountText" Text="0" FontWeight="Bold" Foreground="#4ADE80"/></StackPanel>
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="RUNNING  " Foreground="{DynamicResource Theme.TextMuted}"/>
+                                        <TextBlock x:Name="RunningCountText" Text="0" FontWeight="Bold" Foreground="{DynamicResource Theme.Success}"/></StackPanel>
                                 </Border>
                                 <Border Style="{StaticResource MetricCard}">
-                                    <StackPanel Orientation="Horizontal"><TextBlock Text="DONE  " Foreground="#94A3B8"/>
-                                        <TextBlock x:Name="CompletedCountText" Text="0" FontWeight="Bold" Foreground="#D4AF37"/></StackPanel>
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="DONE  " Foreground="{DynamicResource Theme.TextMuted}"/>
+                                        <TextBlock x:Name="CompletedCountText" Text="0" FontWeight="Bold" Foreground="{DynamicResource Theme.Accent}"/></StackPanel>
                                 </Border>
                                 <Border Style="{StaticResource MetricCard}">
-                                    <StackPanel Orientation="Horizontal"><TextBlock Text="ISSUES  " Foreground="#94A3B8"/>
-                                        <TextBlock x:Name="IssueCountText" Text="0" FontWeight="Bold" Foreground="#F87171"/></StackPanel>
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="ISSUES  " Foreground="{DynamicResource Theme.TextMuted}"/>
+                                        <TextBlock x:Name="IssueCountText" Text="0" FontWeight="Bold" Foreground="{DynamicResource Theme.Danger}"/></StackPanel>
                                 </Border>
                             </WrapPanel>
                             <DataGrid x:Name="JobsGrid" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
@@ -307,9 +391,9 @@
                                                         <ColumnDefinition Width="32"/>
                                                     </Grid.ColumnDefinitions>
                                                     <ProgressBar Value="{Binding Progress, Mode=OneWay}" Maximum="100" Height="7"
-                                                                 VerticalAlignment="Center" Background="#253148" Foreground="#D4AF37"/>
+                                                                 VerticalAlignment="Center" Background="{DynamicResource Theme.Track}" Foreground="{DynamicResource Theme.Accent}"/>
                                                     <TextBlock Grid.Column="1" Text="{Binding Progress, StringFormat={}{0}%}"
-                                                               FontSize="10" Foreground="#E2E8F0"
+                                                               FontSize="10" Foreground="{DynamicResource Theme.Text}"
                                                                HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                                 </Grid>
                                             </DataTemplate>
@@ -322,20 +406,20 @@
                                     <DataGridTextColumn Header="Error" Binding="{Binding Error}" Width="1.2*"/>
                                 </DataGrid.Columns>
                             </DataGrid>
-                            <TextBlock x:Name="ArtifactText" Grid.Row="3" Foreground="#64748B"
+                            <TextBlock x:Name="ArtifactText" Grid.Row="3" Foreground="{DynamicResource Theme.TextFaint}"
                                        TextTrimming="CharacterEllipsis" Margin="2,6,2,2"/>
-                            <Expander Grid.Row="4" Header="Selected job activity" Foreground="#CBD5E1"
-                                      Background="#0F172A" BorderBrush="#29354A" BorderThickness="1"
+                            <Expander Grid.Row="4" Header="Selected job activity" Foreground="{DynamicResource Theme.TextSecondary}"
+                                      Background="{DynamicResource Theme.Surface}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
                                       Margin="0,4,0,0" Padding="7">
-                                <ListBox x:Name="HistoryList" Height="105" Background="#0F172A"
-                                         Foreground="#CBD5E1" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                <ListBox x:Name="HistoryList" Height="105" Background="{DynamicResource Theme.Surface}"
+                                         Foreground="{DynamicResource Theme.TextSecondary}" ScrollViewer.VerticalScrollBarVisibility="Auto"
                                          ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
                             </Expander>
                         </Grid>
                     </Border>
 
                     <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                                  Background="#29354A" Cursor="SizeWE" ShowsPreview="True"/>
+                                  Background="{DynamicResource Theme.Border}" Cursor="SizeWE" ShowsPreview="True"/>
 
                     <Grid Grid.Column="2">
                         <Grid.RowDefinitions>
@@ -343,33 +427,33 @@
                             <RowDefinition Height="6"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <Border Background="#0B1120" BorderBrush="#29354A" BorderThickness="1"
+                        <Border Background="{DynamicResource Theme.Window}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
                                 CornerRadius="7" ClipToBounds="True">
                             <Grid>
                                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                                <Border Background="#172033" Padding="11,8">
+                                <Border Background="{DynamicResource Theme.Raised}" Padding="11,8">
                                     <DockPanel>
                                         <TextBlock x:Name="PreviewTitleText" Text="WORKER 01 · CHATGPT"
                                                    FontWeight="SemiBold" FontSize="12"/>
-                                        <TextBlock Text="Shared signed-in session" Foreground="#94A3B8"
+                                        <TextBlock Text="Shared signed-in session" Foreground="{DynamicResource Theme.TextMuted}"
                                                    HorizontalAlignment="Right"/>
                                     </DockPanel>
                                 </Border>
-                                <Grid x:Name="PreviewHost" Grid.Row="1" Background="#0B1120"/>
+                                <Grid x:Name="PreviewHost" Grid.Row="1" Background="{DynamicResource Theme.Window}"/>
                             </Grid>
                         </Border>
 
                         <GridSplitter Grid.Row="1" Height="6" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                                      Background="#29354A" Cursor="SizeNS" ShowsPreview="True"/>
+                                      Background="{DynamicResource Theme.Border}" Cursor="SizeNS" ShowsPreview="True"/>
 
-                        <Border Grid.Row="2" Background="{StaticResource Panel}" BorderBrush="#29354A"
+                        <Border Grid.Row="2" Background="{DynamicResource Theme.Panel}" BorderBrush="{DynamicResource Theme.Border}"
                                 BorderThickness="1" CornerRadius="7" Padding="8">
                             <Grid>
                                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                                 <DockPanel Margin="3,0,3,6">
-                                    <TextBlock Text="BROWSER TABS" FontSize="12" FontWeight="SemiBold" Foreground="#94A3B8"/>
+                                    <TextBlock Text="BROWSER TABS" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextMuted}"/>
                                     <TextBlock Text="Each worker is an independent tab; select one to switch the preview"
-                                               Foreground="#64748B" FontSize="10" HorizontalAlignment="Right"/>
+                                               Foreground="{DynamicResource Theme.TextFaint}" FontSize="10" HorizontalAlignment="Right"/>
                                 </DockPanel>
                                 <ListBox x:Name="WorkerList" Grid.Row="1" Height="104"
                                          SelectionChanged="WorkerList_SelectionChanged"
@@ -397,11 +481,11 @@
                                                         </Border>
                                                         <ControlTemplate.Triggers>
                                                             <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="SelectionBorder" Property="BorderBrush" Value="#806B24"/>
+                                                                <Setter TargetName="SelectionBorder" Property="BorderBrush" Value="{DynamicResource Theme.AccentDim}"/>
                                                             </Trigger>
                                                             <Trigger Property="IsSelected" Value="True">
-                                                                <Setter TargetName="SelectionBorder" Property="BorderBrush" Value="#D4AF37"/>
-                                                                <Setter TargetName="SelectionBorder" Property="Background" Value="#162033"/>
+                                                                <Setter TargetName="SelectionBorder" Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
+                                                                <Setter TargetName="SelectionBorder" Property="Background" Value="{DynamicResource Theme.RaisedHover}"/>
                                                             </Trigger>
                                                         </ControlTemplate.Triggers>
                                                     </ControlTemplate>
@@ -411,13 +495,13 @@
                                     </ListBox.ItemContainerStyle>
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
-                                            <Border x:Name="WorkerCard" BorderBrush="#29354A"
+                                            <Border x:Name="WorkerCard" BorderBrush="{DynamicResource Theme.Border}"
                                                     BorderThickness="1" CornerRadius="5" Padding="7">
                                                 <Border.ToolTip>
                                                     <StackPanel MaxWidth="360">
                                                         <TextBlock Text="{Binding Name}" FontWeight="Bold"/>
                                                         <TextBlock Text="{Binding Stage}" TextWrapping="Wrap" Margin="0,4"/>
-                                                        <TextBlock Text="{Binding Url}" Foreground="#94A3B8" TextWrapping="Wrap"/>
+                                                        <TextBlock Text="{Binding Url}" Foreground="{DynamicResource Theme.TextMuted}" TextWrapping="Wrap"/>
                                                     </StackPanel>
                                                 </Border.ToolTip>
                                                 <Grid>
@@ -436,23 +520,23 @@
                                                     <StackPanel Grid.Row="1" Margin="0,4,0,3">
                                                         <TextBlock Text="{Binding StateText}" Foreground="{Binding StatusColor}"
                                                                    FontSize="9" FontWeight="Bold"/>
-                                                        <TextBlock Text="{Binding Stage}" Foreground="#94A3B8" FontSize="9"
+                                                        <TextBlock Text="{Binding Stage}" Foreground="{DynamicResource Theme.TextMuted}" FontSize="9"
                                                                    TextTrimming="CharacterEllipsis" ToolTip="{Binding Stage}"/>
                                                     </StackPanel>
                                                     <TextBox Grid.Row="2"
                                                              Text="{Binding Url, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                              Tag="{Binding Number}" KeyDown="WorkerUrl_KeyDown" FontSize="9"
-                                                             Padding="4,3" Background="#0B1120" Foreground="#E2E8F0"
+                                                             Padding="4,3" Background="{DynamicResource Theme.Window}" Foreground="{DynamicResource Theme.Text}"
                                                              ToolTip="Edit this worker URL and press Enter">
                                                         <TextBox.Style>
                                                             <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
-                                                                <Setter Property="BorderBrush" Value="#334155"/>
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderStrong}"/>
                                                                 <Style.Triggers>
                                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                                        <Setter Property="BorderBrush" Value="#D4AF37"/>
+                                                                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
                                                                     </Trigger>
                                                                     <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                                                        <Setter Property="BorderBrush" Value="#F6E27A"/>
+                                                                        <Setter Property="BorderBrush" Value="{DynamicResource Theme.AccentText}"/>
                                                                     </Trigger>
                                                                 </Style.Triggers>
                                                             </Style>
@@ -461,10 +545,10 @@
                                                 </Grid>
                                                 <Border.Style>
                                                     <Style TargetType="Border">
-                                                        <Setter Property="Background" Value="{StaticResource Raised}"/>
+                                                        <Setter Property="Background" Value="{DynamicResource Theme.Raised}"/>
                                                         <Style.Triggers>
                                                             <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter Property="Background" Value="#1C2840"/>
+                                                                <Setter Property="Background" Value="{DynamicResource Theme.RaisedHover}"/>
                                                             </Trigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -486,7 +570,7 @@
                         <RowDefinition Height="14"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <Border Background="{StaticResource Panel}" BorderBrush="#29354A"
+                    <Border Background="{DynamicResource Theme.Panel}" BorderBrush="{DynamicResource Theme.Border}"
                             BorderThickness="1" CornerRadius="7" Padding="18">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -495,8 +579,8 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <TextBlock Text="SEARCH SAVED RESUMES" FontSize="17"
-                                       FontWeight="SemiBold" Foreground="#F6E27A"/>
-                            <TextBlock Grid.Row="1" Margin="0,5,0,12" Foreground="#94A3B8"
+                                       FontWeight="SemiBold" Foreground="{DynamicResource Theme.AccentText}"/>
+                            <TextBlock Grid.Row="1" Margin="0,5,0,12" Foreground="{DynamicResource Theme.TextMuted}"
                                        Text="Enter one or more fields. Space-separated words must all match."/>
                             <Grid Grid.Row="2">
                                 <Grid.ColumnDefinitions>
@@ -533,7 +617,7 @@
                         </Grid>
                     </Border>
 
-                    <Border Grid.Row="2" Background="{StaticResource Panel}" BorderBrush="#29354A"
+                    <Border Grid.Row="2" Background="{DynamicResource Theme.Panel}" BorderBrush="{DynamicResource Theme.Border}"
                             BorderThickness="1" CornerRadius="7" Padding="12">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -542,9 +626,9 @@
                             </Grid.RowDefinitions>
                             <DockPanel Margin="2,0,2,9">
                                 <TextBlock Text="RESULTS" FontSize="12" FontWeight="SemiBold"
-                                           Foreground="#94A3B8"/>
+                                           Foreground="{DynamicResource Theme.TextMuted}"/>
                                 <TextBlock x:Name="SearchResultsText" HorizontalAlignment="Right"
-                                           Foreground="#64748B"
+                                           Foreground="{DynamicResource Theme.TextFaint}"
                                            Text="Enter search terms above."/>
                             </DockPanel>
                             <DataGrid x:Name="SearchResultsGrid" Grid.Row="1" AutoGenerateColumns="False"
@@ -586,7 +670,7 @@
                             <ColumnDefinition Width="640"/>
                         </Grid.ColumnDefinitions>
 
-                        <Border Background="{StaticResource Panel}" BorderBrush="#29354A"
+                        <Border Background="{DynamicResource Theme.Panel}" BorderBrush="{DynamicResource Theme.Border}"
                                 BorderThickness="1" CornerRadius="7" Padding="18">
                             <Grid>
                                 <Grid.RowDefinitions>
@@ -596,8 +680,8 @@
                                     <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <TextBlock Text="CREATE FROM JOB DESCRIPTION" FontSize="17"
-                                           FontWeight="SemiBold" Foreground="#F6E27A"/>
-                                <TextBlock Grid.Row="1" Margin="0,5,0,12" Foreground="#94A3B8"
+                                           FontWeight="SemiBold" Foreground="{DynamicResource Theme.AccentText}"/>
+                                <TextBlock Grid.Row="1" Margin="0,5,0,12" Foreground="{DynamicResource Theme.TextMuted}"
                                            TextWrapping="Wrap"
                                            Text="Queue a job from text you paste here. One available browser tab will send it to ChatGPT and generate DOCX/PDF files."/>
                                 <Grid Grid.Row="2" Margin="0,0,0,8">
@@ -626,7 +710,7 @@
                                              ToolTip="Leave blank for a local manual-submission URL."/>
                                 </StackPanel>
                                 <Label Grid.Row="4" Content="Job description"/>
-                                <TextBlock Grid.Row="5" Foreground="#64748B" FontSize="10" Margin="0,0,0,5"
+                                <TextBlock Grid.Row="5" Foreground="{DynamicResource Theme.TextFaint}" FontSize="10" Margin="0,0,0,5"
                                            Text="Minimum 200 characters"/>
                                 <TextBox x:Name="ManualJobDescriptionTextBox" Grid.Row="6"
                                          MinHeight="300" MaxLength="200000" AcceptsReturn="True"
@@ -638,12 +722,12 @@
                                             Content="Queue job description"
                                             Click="QueueManualJd_Click"/>
                                     <TextBlock x:Name="ManualJdResultText" VerticalAlignment="Center"
-                                               Foreground="#94A3B8" TextWrapping="Wrap"/>
+                                               Foreground="{DynamicResource Theme.TextMuted}" TextWrapping="Wrap"/>
                                 </DockPanel>
                             </Grid>
                         </Border>
 
-                        <Border Grid.Column="2" Background="{StaticResource Panel}" BorderBrush="#29354A"
+                        <Border Grid.Column="2" Background="{DynamicResource Theme.Panel}" BorderBrush="{DynamicResource Theme.Border}"
                                 BorderThickness="1" CornerRadius="7" Padding="18">
                             <Grid>
                                 <Grid.RowDefinitions>
@@ -653,8 +737,8 @@
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <TextBlock Text="CREATE FROM RESUME JSON" FontSize="17"
-                                           FontWeight="SemiBold" Foreground="#F6E27A"/>
-                                <TextBlock Grid.Row="1" Margin="0,5,0,12" Foreground="#94A3B8"
+                                           FontWeight="SemiBold" Foreground="{DynamicResource Theme.AccentText}"/>
+                                <TextBlock Grid.Row="1" Margin="0,5,0,12" Foreground="{DynamicResource Theme.TextMuted}"
                                            TextWrapping="Wrap"
                                            Text="Paste complete resume JSON. It is validated locally, skips ChatGPT, and uses a worker slot to generate DOCX/PDF files."/>
                                 <Grid Grid.Row="2" Margin="0,0,0,8">
@@ -674,7 +758,7 @@
                                     </StackPanel>
                                 </Grid>
                                 <Label Grid.Row="3" Content="Resume JSON"/>
-                                <TextBlock Grid.Row="4" Foreground="#64748B" FontSize="10" Margin="0,0,0,5"
+                                <TextBlock Grid.Row="4" Foreground="{DynamicResource Theme.TextFaint}" FontSize="10" Margin="0,0,0,5"
                                            Text="Accepts a plain JSON object or a fenced JSON code block"/>
                                 <TextBox x:Name="ManualResumeJsonTextBox" Grid.Row="5"
                                          MinHeight="386" AcceptsReturn="True" AcceptsTab="True"
@@ -687,7 +771,7 @@
                                             Content="Generate from JSON"
                                             Click="GenerateManualJson_Click"/>
                                     <TextBlock x:Name="ManualJsonResultText" VerticalAlignment="Center"
-                                               Foreground="#94A3B8" TextWrapping="Wrap"/>
+                                               Foreground="{DynamicResource Theme.TextMuted}" TextWrapping="Wrap"/>
                                 </DockPanel>
                             </Grid>
                         </Border>
@@ -702,18 +786,18 @@
                         <ColumnDefinition Width="12"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <Border Background="{StaticResource Panel}" BorderBrush="#29354A"
+                    <Border Background="{DynamicResource Theme.Panel}" BorderBrush="{DynamicResource Theme.Border}"
                             BorderThickness="1" CornerRadius="7" Padding="16">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <StackPanel>
-                                <TextBlock Text="RESUME STYLE" FontSize="17" FontWeight="SemiBold" Foreground="#F6E27A"/>
-                                <TextBlock Margin="0,6,0,14" Foreground="#94A3B8" TextWrapping="Wrap"
+                                <TextBlock Text="RESUME STYLE" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Theme.AccentText}"/>
+                                <TextBlock Margin="0,6,0,14" Foreground="{DynamicResource Theme.TextMuted}" TextWrapping="Wrap"
                                            Text="Font, size, color, and spacing are saved on the selected candidate and used for every resume generated for that Legal Name."/>
                                 <Label Content="Candidate"/>
                                 <ComboBox x:Name="CustomizeCandidateCombo" Margin="0,0,0,12"
                                           SelectionChanged="CustomizeCandidateCombo_SelectionChanged"
                                           ToolTip="Styles are stored separately for each candidate."/>
-                                <TextBlock Text="TYPE" FontSize="12" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,4,0,6"/>
+                                <TextBlock Text="TYPE" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextMuted}" Margin="0,4,0,6"/>
                                 <Label Content="Font"/>
                                 <ComboBox x:Name="CustomizeFontCombo" Margin="0,0,0,8"/>
                                 <Grid Margin="0,0,0,8">
@@ -743,9 +827,9 @@
                                         <TextBox x:Name="CustomizeRoleSizeTextBox" Text="11" ToolTip="Points, from 8 to 16."/>
                                     </StackPanel>
                                 </Grid>
-                                <CheckBox x:Name="CustomizeBoldNameCheckBox" Margin="0,2,0,10" Foreground="#E5E7EB"
+                                <CheckBox x:Name="CustomizeBoldNameCheckBox" Margin="0,2,0,10" Foreground="{DynamicResource Theme.Text}"
                                           IsChecked="True" Content="Bold candidate name"/>
-                                <TextBlock Text="COLOR" FontSize="12" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,6,0,6"/>
+                                <TextBlock Text="COLOR" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextMuted}" Margin="0,6,0,6"/>
                                 <Grid Margin="0,0,0,8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
@@ -758,7 +842,7 @@
                                         <Label Content="Accent"/>
                                         <DockPanel>
                                             <Border x:Name="CustomizeAccentSwatch" DockPanel.Dock="Right" Width="28" Height="28"
-                                                    Margin="6,0,0,0" Background="#168FFF" BorderBrush="#334155" BorderThickness="1" CornerRadius="3"/>
+                                                    Margin="6,0,0,0" Background="#168FFF" BorderBrush="{DynamicResource Theme.BorderStrong}" BorderThickness="1" CornerRadius="3"/>
                                             <TextBox x:Name="CustomizeAccentColorTextBox" Text="#168FFF"
                                                      TextChanged="CustomizeColor_TextChanged" ToolTip="Hex color, for example #168FFF."/>
                                         </DockPanel>
@@ -767,7 +851,7 @@
                                         <Label Content="Text"/>
                                         <DockPanel>
                                             <Border x:Name="CustomizeTextSwatch" DockPanel.Dock="Right" Width="28" Height="28"
-                                                    Margin="6,0,0,0" Background="#1A1A1A" BorderBrush="#334155" BorderThickness="1" CornerRadius="3"/>
+                                                    Margin="6,0,0,0" Background="#1A1A1A" BorderBrush="{DynamicResource Theme.BorderStrong}" BorderThickness="1" CornerRadius="3"/>
                                             <TextBox x:Name="CustomizeTextColorTextBox" Text="#1A1A1A"
                                                      TextChanged="CustomizeColor_TextChanged"/>
                                         </DockPanel>
@@ -776,13 +860,13 @@
                                         <Label Content="Muted"/>
                                         <DockPanel>
                                             <Border x:Name="CustomizeMutedSwatch" DockPanel.Dock="Right" Width="28" Height="28"
-                                                    Margin="6,0,0,0" Background="#444444" BorderBrush="#334155" BorderThickness="1" CornerRadius="3"/>
+                                                    Margin="6,0,0,0" Background="#444444" BorderBrush="{DynamicResource Theme.BorderStrong}" BorderThickness="1" CornerRadius="3"/>
                                             <TextBox x:Name="CustomizeMutedColorTextBox" Text="#444444"
                                                      TextChanged="CustomizeColor_TextChanged"/>
                                         </DockPanel>
                                     </StackPanel>
                                 </Grid>
-                                <TextBlock Text="LAYOUT" FontSize="12" FontWeight="SemiBold" Foreground="#94A3B8" Margin="0,6,0,6"/>
+                                <TextBlock Text="LAYOUT" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextMuted}" Margin="0,6,0,6"/>
                                 <Grid Margin="0,0,0,8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
@@ -813,16 +897,16 @@
                                         </ComboBox>
                                     </StackPanel>
                                 </Grid>
-                                <CheckBox x:Name="CustomizeUppercaseCheckBox" Margin="0,2,0,6" Foreground="#E5E7EB"
+                                <CheckBox x:Name="CustomizeUppercaseCheckBox" Margin="0,2,0,6" Foreground="{DynamicResource Theme.Text}"
                                           IsChecked="True" Content="Uppercase section headings"/>
-                                <CheckBox x:Name="CustomizeHeadingUnderlineCheckBox" Margin="0,0,0,14" Foreground="#E5E7EB"
+                                <CheckBox x:Name="CustomizeHeadingUnderlineCheckBox" Margin="0,0,0,14" Foreground="{DynamicResource Theme.Text}"
                                           IsChecked="True" Content="Underline section headings in the accent color"/>
                                 <StackPanel Orientation="Horizontal">
                                     <Button x:Name="CustomizeSaveButton" Style="{StaticResource PrimaryButton}"
                                             Content="Save style" Click="SaveAppearance_Click"/>
                                     <Button x:Name="CustomizeResetButton" Content="Reset original" Click="ResetAppearance_Click"/>
                                 </StackPanel>
-                                <TextBlock x:Name="CustomizeResultText" Margin="0,10,0,0" Foreground="#94A3B8" TextWrapping="Wrap"
+                                <TextBlock x:Name="CustomizeResultText" Margin="0,10,0,0" Foreground="{DynamicResource Theme.TextMuted}" TextWrapping="Wrap"
                                            Text="Choose a candidate, adjust the style, then save it. Preview uses the values shown here."/>
                             </StackPanel>
                         </ScrollViewer>
@@ -835,11 +919,11 @@
                             <RowDefinition Height="8"/>
                             <RowDefinition Height="230"/>
                         </Grid.RowDefinitions>
-                        <Border Background="{StaticResource Panel}" BorderBrush="#29354A" BorderThickness="1"
+                        <Border Background="{DynamicResource Theme.Panel}" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
                                 CornerRadius="7" Padding="12,8" Margin="0,0,0,8">
                             <DockPanel>
                                 <TextBlock x:Name="CustomizePreviewCaption" Text="PREVIEW" FontWeight="SemiBold"
-                                           Foreground="#94A3B8" VerticalAlignment="Center"/>
+                                           Foreground="{DynamicResource Theme.TextMuted}" VerticalAlignment="Center"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                     <Button x:Name="CustomizePreviewTemplateButton" Content="Preview template"
                                             Click="PreviewTemplate_Click"
@@ -849,11 +933,11 @@
                                 </StackPanel>
                             </DockPanel>
                         </Border>
-                        <Border Grid.Row="1" Background="#F8FAFC" BorderBrush="#29354A" BorderThickness="1"
+                        <Border Grid.Row="1" Background="White" BorderBrush="{DynamicResource Theme.Border}" BorderThickness="1"
                                 CornerRadius="7" ClipToBounds="True">
-                            <Grid x:Name="CustomizePreviewHost" Background="#F8FAFC"/>
+                            <Grid x:Name="CustomizePreviewHost" Background="White"/>
                         </Border>
-                        <Border Grid.Row="3" Background="{StaticResource Panel}" BorderBrush="#29354A"
+                        <Border Grid.Row="3" Background="{DynamicResource Theme.Panel}" BorderBrush="{DynamicResource Theme.Border}"
                                 BorderThickness="1" CornerRadius="7" Padding="12">
                             <Grid>
                                 <Grid.RowDefinitions>
@@ -862,7 +946,7 @@
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <DockPanel Margin="0,0,0,6">
-                                    <TextBlock Text="TEST JSON" FontWeight="SemiBold" Foreground="#94A3B8"/>
+                                    <TextBlock Text="TEST JSON" FontWeight="SemiBold" Foreground="{DynamicResource Theme.TextMuted}"/>
                                     <Button x:Name="CustomizeInsertSampleButton" Content="Insert sample"
                                             HorizontalAlignment="Right" Margin="0" Click="InsertSampleJson_Click"/>
                                 </DockPanel>
@@ -880,10 +964,18 @@
             </TabItem>
 
             <TabItem Header="Settings">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <Grid Margin="22" MaxWidth="1040" HorizontalAlignment="Left">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="620"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <!-- The input column shrinks with the window (up to 760) so long
+                         content wraps instead of pushing fields and buttons out of view. -->
+                    <Grid Margin="22" HorizontalAlignment="Stretch">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220"/>
+                            <ColumnDefinition Width="*" MaxWidth="760"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
@@ -894,18 +986,118 @@
                             <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <TextBlock Grid.ColumnSpan="3" Text="Runtime settings" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,18"/>
+                        <StackPanel Grid.ColumnSpan="3">
+                            <TextBlock Text="App theme" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                            <Border Background="{DynamicResource Theme.Panel}" BorderBrush="{DynamicResource Theme.Border}"
+                                    BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,0,0,24"
+                                    HorizontalAlignment="Left" MaxWidth="1060">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="206"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <Label Content="Mode"/>
+                                    <ComboBox x:Name="ThemeModeCombo" Grid.Column="1" Width="220" Height="32"
+                                              HorizontalAlignment="Left" Margin="0,4"
+                                              SelectionChanged="ThemeModeCombo_SelectionChanged">
+                                        <ComboBoxItem Content="Match Windows" Tag="System"/>
+                                        <ComboBoxItem Content="Dark" Tag="Dark"/>
+                                        <ComboBoxItem Content="Light" Tag="Light"/>
+                                    </ComboBox>
+                                    <Label Grid.Row="1" Content="Color theme"/>
+                                    <ListBox x:Name="ThemePaletteList" Grid.Row="1" Grid.Column="1" Margin="0,6,0,0"
+                                             SelectionChanged="ThemePaletteList_SelectionChanged"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                        <ListBox.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel/>
+                                            </ItemsPanelTemplate>
+                                        </ListBox.ItemsPanel>
+                                        <ListBox.ItemContainerStyle>
+                                            <Style TargetType="ListBoxItem">
+                                                <Setter Property="Margin" Value="0,0,8,8"/>
+                                                <Setter Property="Cursor" Value="Hand"/>
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="ListBoxItem">
+                                                            <Border x:Name="SwatchBorder" Background="{DynamicResource Theme.Raised}"
+                                                                    BorderBrush="{DynamicResource Theme.Border}" BorderThickness="2"
+                                                                    CornerRadius="6" Padding="10,7">
+                                                                <ContentPresenter/>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="SwatchBorder" Property="Background" Value="{DynamicResource Theme.RaisedHover}"/>
+                                                                </Trigger>
+                                                                <Trigger Property="IsSelected" Value="True">
+                                                                    <Setter TargetName="SwatchBorder" Property="BorderBrush" Value="{DynamicResource Theme.Accent}"/>
+                                                                    <Setter TargetName="SwatchBorder" Property="Background" Value="{DynamicResource Theme.Selection}"/>
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </ListBox.ItemContainerStyle>
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Ellipse Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                        <Ellipse.Fill>
+                                                            <SolidColorBrush Color="{Binding SwatchColor}"/>
+                                                        </Ellipse.Fill>
+                                                    </Ellipse>
+                                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Foreground="{DynamicResource Theme.TextMuted}"
+                                               TextWrapping="Wrap" Margin="0,4,0,0"
+                                               Text="Changes apply right away and are remembered; no restart needed. The resume layout on the Customize tab is not affected."/>
+                                </Grid>
+                            </Border>
+                            <TextBlock Text="Runtime settings" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,18"/>
+                        </StackPanel>
                         <Label Grid.Row="1" Content="Candidate projects"/>
                         <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,10">
-                            <TextBlock Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,7"
+                            <TextBlock Foreground="{DynamicResource Theme.TextMuted}" TextWrapping="Wrap" Margin="0,0,0,7"
                                        Text="Add one card per candidate. Each Legal Name gets its resume JSON from its own ChatGPT project or from Codex CLI with its own prompt, and has its own resume output folder."/>
-                            <ListBox x:Name="CandidateProjectsGrid" MinHeight="160" MaxHeight="640"
-                                     Background="#111827" BorderBrush="#334155" BorderThickness="1"
-                                     Padding="6" ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox x:Name="CandidateProjectsGrid" MinHeight="160"
+                                     Background="{DynamicResource Theme.Panel}" BorderBrush="{DynamicResource Theme.BorderStrong}" BorderThickness="1"
+                                     Padding="6">
+                                <!-- No inner ScrollViewer: cards show at full height and the
+                                     Settings page scrolls, so a tall card is never clipped. -->
+                                <ListBox.Template>
+                                    <ControlTemplate TargetType="ListBox">
+                                        <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                Padding="{TemplateBinding Padding}">
+                                            <ItemsPresenter/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </ListBox.Template>
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel/>
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        <Setter Property="Margin" Value="0,0,0,6"/>
+                                        <Setter Property="Padding" Value="2"/>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="#172033" BorderBrush="#334155"
+                                        <Border Background="{DynamicResource Theme.Raised}" BorderBrush="{DynamicResource Theme.BorderStrong}"
                                                 BorderThickness="1" CornerRadius="5" Padding="10">
                                             <Grid>
                                                 <Grid.RowDefinitions>
@@ -916,12 +1108,12 @@
                                                     <RowDefinition Height="Auto"/>
                                                     <RowDefinition Height="Auto"/>
                                                 </Grid.RowDefinitions>
-                                                <TextBlock Text="Legal Name" Foreground="#CBD5E1" FontWeight="SemiBold"/>
+                                                <TextBlock Text="Legal Name" Foreground="{DynamicResource Theme.TextSecondary}" FontWeight="SemiBold"/>
                                                 <TextBox Grid.Row="1" Margin="0,4,0,9"
                                                          Text="{Binding LegalName, UpdateSourceTrigger=PropertyChanged}"
                                                          ToolTip="Must match the Legal Name saved in Rorex."/>
                                                 <StackPanel Grid.Row="2">
-                                                    <TextBlock Text="Resume JSON source" Foreground="#CBD5E1" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="Resume JSON source" Foreground="{DynamicResource Theme.TextSecondary}" FontWeight="SemiBold"/>
                                                     <ComboBox Margin="0,4,0,9" Width="260" Height="32" HorizontalAlignment="Left"
                                                               SelectedIndex="{Binding ResumeSourceIndex, Mode=TwoWay}"
                                                               ToolTip="ChatGPT uses the embedded browser and this candidate's ChatGPT project. Codex CLI runs 'codex exec' locally with the prompt you enter below.">
@@ -932,7 +1124,7 @@
                                                 <StackPanel Grid.Row="3"
                                                             Visibility="{Binding UsesChatGpt, Converter={StaticResource BoolToVisibility}}">
                                                     <TextBlock Text="ChatGPT project URL"
-                                                               Foreground="#CBD5E1" FontWeight="SemiBold"/>
+                                                               Foreground="{DynamicResource Theme.TextSecondary}" FontWeight="SemiBold"/>
                                                     <TextBox Margin="0,4,0,9"
                                                              Text="{Binding ChatGptProjectUrl, UpdateSourceTrigger=PropertyChanged}"
                                                              ToolTip="Paste the full https://chatgpt.com project URL."/>
@@ -945,7 +1137,7 @@
                                                             <ColumnDefinition Width="Auto"/>
                                                         </Grid.ColumnDefinitions>
                                                         <TextBlock Text="Codex CLI prompt (required)" VerticalAlignment="Bottom"
-                                                                   Foreground="#CBD5E1" FontWeight="SemiBold"/>
+                                                                   Foreground="{DynamicResource Theme.TextSecondary}" FontWeight="SemiBold"/>
                                                         <Button Grid.Column="1" Content="Load from file…" Margin="0"
                                                                 Padding="10,3" Click="LoadCodexPrompt_Click"/>
                                                     </Grid>
@@ -953,13 +1145,14 @@
                                                              AcceptsReturn="True" AcceptsTab="True" TextWrapping="Wrap"
                                                              VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12"
                                                              VerticalContentAlignment="Top"
+                                                             PreviewMouseWheel="NestedScroll_PreviewMouseWheel"
                                                              Text="{Binding CodexPrompt, UpdateSourceTrigger=PropertyChanged}"
                                                              ToolTip="The standing instructions Codex follows, such as the ones in this candidate's ChatGPT project. Put {{JOB_DESCRIPTION}} where the job description belongs, or leave it out to have the job description added at the end."/>
-                                                    <TextBlock Margin="0,0,0,9" Foreground="#94A3B8" TextWrapping="Wrap"
+                                                    <TextBlock Margin="0,0,0,9" Foreground="{DynamicResource Theme.TextMuted}" TextWrapping="Wrap"
                                                                Text="{Binding CodexPromptStatus}"/>
                                                 </StackPanel>
                                                 <TextBlock Grid.Row="4" Text="Resume output folder"
-                                                           Foreground="#CBD5E1" FontWeight="SemiBold"/>
+                                                           Foreground="{DynamicResource Theme.TextSecondary}" FontWeight="SemiBold"/>
                                                 <Grid Grid.Row="5" Margin="0,4,0,0">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
@@ -984,7 +1177,7 @@
                         <Label Grid.Row="2" Content="Default output folder"/><TextBox x:Name="OutputFolderTextBox" Grid.Row="2" Grid.Column="1" Margin="0,5"/>
                         <Button Grid.Row="2" Grid.Column="2" Content="Browse…" Click="BrowseOutput_Click" Margin="8,5,0,5"/>
                         <Label Grid.Row="3" Content="Output confirmation"/>
-                        <CheckBox x:Name="OutputConfirmedCheckBox" Grid.Row="3" Grid.Column="1" Margin="0,9" Foreground="#E5E7EB"
+                        <CheckBox x:Name="OutputConfirmedCheckBox" Grid.Row="3" Grid.Column="1" Margin="0,9" Foreground="{DynamicResource Theme.Text}"
                                   Content="I confirm the resume and screenshot folders are writable."/>
                         <Label Grid.Row="4" Content="Simultaneous resumes (1–10)"/>
                         <TextBox x:Name="WorkerCountTextBox" Grid.Row="4" Grid.Column="1" Width="100" HorizontalAlignment="Left"
@@ -997,7 +1190,7 @@
                         <TextBox x:Name="PollIntervalTextBox" Grid.Row="7" Grid.Column="1" Width="100" HorizontalAlignment="Left" Margin="0,5"/>
                         <Label Grid.Row="8" Content="Retry base / maximum (seconds)"/>
                         <StackPanel Grid.Row="8" Grid.Column="1" Orientation="Horizontal" Margin="0,5">
-                            <TextBox x:Name="RetryBaseTextBox" Width="100"/><TextBlock Text="/" Margin="10,5" Foreground="#64748B"/>
+                            <TextBox x:Name="RetryBaseTextBox" Width="100"/><TextBlock Text="/" Margin="10,5" Foreground="{DynamicResource Theme.TextFaint}"/>
                             <TextBox x:Name="RetryMaximumTextBox" Width="100"/>
                         </StackPanel>
                         <Label Grid.Row="9" Content="LibreOffice executable (optional)"/>
@@ -1014,51 +1207,62 @@
                                  ToolTip="Used by candidates whose resume JSON source is Codex CLI. 'codex' is looked up on PATH; you can also enter the full path to codex.exe."/>
                         <Button Grid.Row="12" Grid.Column="2" Content="Browse…" Click="BrowseCodexExecutable_Click" Margin="8,5,0,5"/>
                         <Label Grid.Row="13" Content="Codex model (optional)"/>
-                        <StackPanel Grid.Row="13" Grid.Column="1" Margin="0,5">
-                            <TextBox x:Name="CodexModelTextBox" Width="260" HorizontalAlignment="Left"
-                                     ToolTip="Passed to codex exec as --model, for example gpt-6-luna. Leave blank to use the model in ~/.codex/config.toml."/>
-                            <TextBlock Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,6,0,0"
+                        <TextBox x:Name="CodexModelTextBox" Grid.Row="13" Grid.Column="1" Width="260"
+                                 HorizontalAlignment="Left" Margin="0,5"
+                                 ToolTip="Passed to codex exec as --model, for example gpt-6-luna. Leave blank to use the model in ~/.codex/config.toml."/>
+                        <Label Grid.Row="14" Content="Reasoning effort"/>
+                        <StackPanel Grid.Row="14" Grid.Column="1" Margin="0,5">
+                            <ComboBox x:Name="CodexReasoningEffortCombo" Width="260" Height="32" HorizontalAlignment="Left"
+                                      ToolTip="Passed to codex exec as -c model_reasoning_effort=…. Higher effort is slower but more careful. Not every model supports every level.">
+                                <ComboBoxItem Content="Codex default (config.toml)" Tag=""/>
+                                <ComboBoxItem Content="Low" Tag="low"/>
+                                <ComboBoxItem Content="Medium" Tag="medium"/>
+                                <ComboBoxItem Content="High" Tag="high"/>
+                                <ComboBoxItem Content="Extra high (xhigh)" Tag="xhigh"/>
+                                <ComboBoxItem Content="Max" Tag="max"/>
+                            </ComboBox>
+                            <TextBlock Foreground="{DynamicResource Theme.TextMuted}" TextWrapping="Wrap" Margin="0,6,0,0"
                                        Text="Codex runs in an empty, read-only folder with no saved session. Sign in once with 'codex login' in a terminal. Jobs time out after 20 minutes."/>
                         </StackPanel>
-                        <StackPanel Grid.Row="14" Grid.Column="1" Margin="0,5">
+                        <StackPanel Grid.Row="15" Grid.Column="1" Margin="0,5">
                             <Button x:Name="TestCodexButton" Content="Test Codex CLI" HorizontalAlignment="Left" Click="TestCodex_Click"/>
-                            <TextBlock x:Name="CodexTestResultText" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            <TextBlock x:Name="CodexTestResultText" Foreground="{DynamicResource Theme.TextMuted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
                         </StackPanel>
-                        <TextBlock Grid.Row="15" Grid.ColumnSpan="3" Text="ChatGPT proxy" FontSize="18"
+                        <TextBlock Grid.Row="16" Grid.ColumnSpan="3" Text="ChatGPT proxy" FontSize="18"
                                    FontWeight="SemiBold" Margin="0,22,0,8"/>
-                        <Label Grid.Row="16" Content="Use global proxy"/>
-                        <CheckBox x:Name="ProxyEnabledCheckBox" Grid.Row="16" Grid.Column="1" Margin="0,9"
-                                  Foreground="#E5E7EB" Content="Route every ChatGPT browser worker through this proxy."/>
-                        <Label Grid.Row="17" Content="Proxy scheme"/>
-                        <ComboBox x:Name="ProxySchemeCombo" Grid.Row="17" Grid.Column="1" Width="120"
+                        <Label Grid.Row="17" Content="Use global proxy"/>
+                        <CheckBox x:Name="ProxyEnabledCheckBox" Grid.Row="17" Grid.Column="1" Margin="0,9"
+                                  Foreground="{DynamicResource Theme.Text}" Content="Route every ChatGPT browser worker through this proxy."/>
+                        <Label Grid.Row="18" Content="Proxy scheme"/>
+                        <ComboBox x:Name="ProxySchemeCombo" Grid.Row="18" Grid.Column="1" Width="120"
                                   HorizontalAlignment="Left" Margin="0,5">
                             <ComboBoxItem Content="http" IsSelected="True"/>
                             <ComboBoxItem Content="https"/>
                         </ComboBox>
-                        <Label Grid.Row="18" Content="Proxy host / port"/>
-                        <StackPanel Grid.Row="18" Grid.Column="1" Orientation="Horizontal" Margin="0,5">
+                        <Label Grid.Row="19" Content="Proxy host / port"/>
+                        <StackPanel Grid.Row="19" Grid.Column="1" Orientation="Horizontal" Margin="0,5">
                             <TextBox x:Name="ProxyHostTextBox" Width="350" ToolTip="DNS name or IP address only"/>
-                            <TextBlock Text=":" Margin="8,5" Foreground="#64748B"/>
+                            <TextBlock Text=":" Margin="8,5" Foreground="{DynamicResource Theme.TextFaint}"/>
                             <TextBox x:Name="ProxyPortTextBox" Width="100" Text="8080"/>
                         </StackPanel>
-                        <Label Grid.Row="19" Content="Bypass list"/>
-                        <TextBox x:Name="ProxyBypassTextBox" Grid.Row="19" Grid.Column="1" Margin="0,5"
+                        <Label Grid.Row="20" Content="Bypass list"/>
+                        <TextBox x:Name="ProxyBypassTextBox" Grid.Row="20" Grid.Column="1" Margin="0,5"
                                  ToolTip="Semicolon- or comma-separated hosts. Local API addresses are bypassed by default."/>
-                        <Label Grid.Row="20" Content="Proxy username (optional)"/>
-                        <TextBox x:Name="ProxyUserNameTextBox" Grid.Row="20" Grid.Column="1" Margin="0,5"/>
-                        <Label Grid.Row="21" Content="Proxy password"/>
-                        <PasswordBox x:Name="ProxyPasswordBox" Grid.Row="21" Grid.Column="1" Margin="0,5"
-                                     Background="#0F172A" Foreground="#F8FAFC" BorderBrush="#334155" Padding="8,6"
+                        <Label Grid.Row="21" Content="Proxy username (optional)"/>
+                        <TextBox x:Name="ProxyUserNameTextBox" Grid.Row="21" Grid.Column="1" Margin="0,5"/>
+                        <Label Grid.Row="22" Content="Proxy password"/>
+                        <PasswordBox x:Name="ProxyPasswordBox" Grid.Row="22" Grid.Column="1" Margin="0,5"
+                                     Background="{DynamicResource Theme.Surface}" Foreground="{DynamicResource Theme.TextStrong}" BorderBrush="{DynamicResource Theme.BorderStrong}" Padding="8,6"
                                      ToolTip="Leave blank to keep the currently saved password for the same username."/>
-                        <TextBlock Grid.Row="22" Grid.Column="1" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,6,0,0"
+                        <TextBlock Grid.Row="23" Grid.Column="1" Foreground="{DynamicResource Theme.TextMuted}" TextWrapping="Wrap" Margin="0,6,0,0"
                                    Text="Credentials are encrypted with Windows DPAPI and never stored in settings or browser command-line arguments. HTTP/HTTPS proxies only."/>
-                        <StackPanel Grid.Row="23" Grid.Column="1" Margin="0,20,0,0">
+                        <StackPanel Grid.Row="24" Grid.Column="1" Margin="0,20,0,0">
                             <StackPanel Orientation="Horizontal">
                                 <Button Style="{StaticResource PrimaryButton}" Content="Save &amp; restart service" Click="SaveSettings_Click"/>
                                 <Button x:Name="TestProxyButton" Content="Test proxy" Click="TestProxy_Click"/>
-                                <TextBlock x:Name="SettingsResultText" VerticalAlignment="Center" Foreground="#94A3B8" Margin="8,0,0,0"/>
+                                <TextBlock x:Name="SettingsResultText" VerticalAlignment="Center" Foreground="{DynamicResource Theme.TextMuted}" Margin="8,0,0,0"/>
                             </StackPanel>
-                            <TextBlock x:Name="ProxyTestResultText" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                            <TextBlock x:Name="ProxyTestResultText" Foreground="{DynamicResource Theme.TextMuted}" TextWrapping="Wrap" Margin="0,10,0,0"/>
                         </StackPanel>
                     </Grid>
                 </ScrollViewer>

@@ -129,6 +129,12 @@ public sealed record CodexCliSettings
 
     /// <summary>Passed as <c>--model</c>. Blank uses the model in ~/.codex/config.toml.</summary>
     public string Model { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Passed as <c>-c model_reasoning_effort=…</c> (low, medium, high, xhigh, max).
+    /// Blank uses the value in ~/.codex/config.toml.
+    /// </summary>
+    public string ReasoningEffort { get; init; } = string.Empty;
 }
 
 public static class CandidateProjectRouting

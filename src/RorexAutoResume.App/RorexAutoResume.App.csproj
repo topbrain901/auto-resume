@@ -15,12 +15,14 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <ApplicationIcon>Assets\rorex-brand.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\paul-brand.ico</ApplicationIcon>
+    <Product>Paul Auto Resume</Product>
+    <AssemblyTitle>Paul Auto Resume</AssemblyTitle>
   </PropertyGroup>
 
   <ItemGroup>
-    <Resource Include="Assets\rorex-brand.ico" />
-    <Resource Include="Assets\rorex-brand.png" />
+    <Resource Include="Assets\paul-brand.ico" />
+    <Resource Include="Assets\paul-brand.png" />
   </ItemGroup>
 
 </Project>

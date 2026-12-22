@@ -93,7 +93,7 @@ public partial class MainWindow
         }
         catch (Exception exception) when (exception is ArgumentException or FormatException)
         {
-            swatch.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#334155"));
+            SetThemeBrush(swatch, Border.BackgroundProperty, "Theme.BorderStrong");
         }
     }
 
@@ -479,8 +479,7 @@ public partial class MainWindow
 
     private void SetCustomizeStatus(string message, bool error = false)
     {
-        CustomizeResultText.Foreground = new SolidColorBrush(
-            (Color)ColorConverter.ConvertFromString(error ? "#FCA5A5" : "#94A3B8"));
+        SetThemeBrush(CustomizeResultText, TextBlock.ForegroundProperty, error ? "Theme.DangerText" : "Theme.TextMuted");
         CustomizeResultText.Text = message;
     }
 

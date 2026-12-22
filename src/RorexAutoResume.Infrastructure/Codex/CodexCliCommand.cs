@@ -87,7 +87,8 @@ public static partial class CodexCliCommand
     public static IReadOnlyList<string> BuildArguments(
         string workingDirectory,
         string lastMessagePath,
-        string? model)
+        string? model,
+        string? reasoningEffort = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(workingDirectory);
         ArgumentException.ThrowIfNullOrWhiteSpace(lastMessagePath);
@@ -111,9 +112,22 @@ public static partial class CodexCliCommand
             arguments.Add(trimmedModel);
         }
 
+        var trimmedEffort = reasoningEffort?.Trim().ToLowerInvariant() ?? string.Empty;
+        if (trimmedEffort.Length > 0)
+        {
+            ValidateReasoningEffort(trimmedEffort);
+            // An unquoted word is not valid TOML, so Codex uses it as a literal
+            // string. Leaving out quotes keeps the argument safe for cmd.exe shims.
+            arguments.Add("--config");
+            arguments.Add($"model_reasoning_effort={trimmedEffort}");
+        }
+
         arguments.Add("-");
         return arguments;
     }
+
+    /// <summary>The reasoning efforts offered in Settings, lowest first.</summary>
+    public static IReadOnlyList<string> ReasoningEfforts { get; } = ["low", "medium", "high", "xhigh", "max"];
 
     public static void ValidateModel(string model)
     {
@@ -121,6 +135,15 @@ public static partial class CodexCliCommand
         {
             throw new TailorWorkerConfigurationException(
                 $"The Codex model '{model}' contains unsupported characters. Use a model name such as gpt-6-luna.");
+        }
+    }
+
+    public static void ValidateReasoningEffort(string reasoningEffort)
+    {
+        if (!ReasoningEffortPattern().IsMatch(reasoningEffort))
+        {
+            throw new TailorWorkerConfigurationException(
+                $"The Codex reasoning effort '{reasoningEffort}' is not valid. Use one of: {string.Join(", ", ReasoningEfforts)}.");
         }
     }
 
@@ -298,6 +321,9 @@ public static partial class CodexCliCommand
 
     [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9._:/\-]{0,127}$")]
     private static partial Regex ModelPattern();
+
+    [GeneratedRegex(@"^[a-z]{1,20}$")]
+    private static partial Regex ReasoningEffortPattern();
 
     [GeneratedRegex(
         @"not\s+logged\s+in|not\s+signed\s+in|codex\s+login|unauthori[sz]ed|\b401\b|authentication|re-?authenticate|expired\s+(?:token|session)",
