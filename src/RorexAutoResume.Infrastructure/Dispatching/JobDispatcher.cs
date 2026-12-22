@@ -696,6 +696,8 @@ public sealed class JobDispatcher : IJobDispatcher, IAsyncDisposable
             {
                 TailorWorkerLoginRequiredException =>
                     RetryDecision.Stop("ChatGPT sign-in is required."),
+                TailorWorkerConfigurationException =>
+                    RetryDecision.Stop("The resume worker is not configured correctly."),
                 TailorWorkerInvalidResponseException =>
                     RetryDecision.Stop("ChatGPT returned a completed response that was not a valid resume."),
                 _ => _retryPolicy.Evaluate(

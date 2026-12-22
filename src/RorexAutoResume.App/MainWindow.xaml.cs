@@ -22,6 +22,7 @@ using RorexAutoResume.Core.Models;
 using RorexAutoResume.Core.Validation;
 using RorexAutoResume.Infrastructure;
 using RorexAutoResume.Infrastructure.Artifacts;
+using RorexAutoResume.Infrastructure.Codex;
 using RorexAutoResume.Infrastructure.Persistence;
 using RorexAutoResume.Infrastructure.Proxy;
 using RorexAutoResume.Infrastructure.Security;
@@ -46,7 +47,7 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<JobRowViewModel> _searchResults = [];
     private readonly ObservableCollection<CandidateProjectRowViewModel> _candidateProjects = [];
     private readonly List<WebView2CompositionControl> _workerViews = [];
-    private readonly List<ChatGptWebViewWorker> _workers = [];
+    private readonly List<ResumeSourceRoutingWorker> _workers = [];
     private readonly Dictionary<Guid, int> _jobWorkers = [];
     private readonly CancellationTokenSource _lifetime = new();
     private readonly SemaphoreSlim _jobRefreshLock = new(1, 1);
@@ -175,7 +176,10 @@ public partial class MainWindow : Window
         InfrastructureAppSettings settings,
         CancellationToken cancellationToken)
     {
-        var initialProjectUrl = settings.CandidateProjects.FirstOrDefault()?.ChatGptProjectUrl;
+        var initialProjectUrl = settings.CandidateProjects
+            .Where(candidate => candidate.ResumeSource == ResumeJsonSource.ChatGpt)
+            .Select(candidate => candidate.ChatGptProjectUrl)
+            .FirstOrDefault(url => !string.IsNullOrWhiteSpace(url));
         if (string.IsNullOrWhiteSpace(initialProjectUrl))
         {
             initialProjectUrl = settings.ChatGptProjectUrl;
@@ -230,14 +234,30 @@ public partial class MainWindow : Window
                 Url = initialProjectUrl
             };
             core.SourceChanged += (_, _) => card.Url = core.Source;
-            var worker = new ChatGptWebViewWorker(
+            var diagnosticsDirectory = Path.Combine(settings.Runtime.DataDirectory, "diagnostics");
+            var chatGptWorker = new ChatGptWebViewWorker(
                 number,
                 view,
                 input => CandidateProjectRouting.Resolve(
                     _settings?.CandidateProjects ?? [],
                     input.LegalName),
                 () => _settings?.Runtime.PollInterval ?? TimeSpan.FromSeconds(2),
-                Path.Combine(settings.Runtime.DataDirectory, "diagnostics"));
+                diagnosticsDirectory);
+            var codexWorker = new CodexCliTailorWorker(
+                number,
+                () => _settings?.Codex ?? new CodexCliSettings(),
+                input => CandidateProjectRouting.ResolveCodexPrompt(
+                    _settings?.CandidateProjects ?? [],
+                    input.LegalName),
+                Path.Combine(settings.Runtime.DataDirectory, "codex"),
+                diagnosticsDirectory);
+            var worker = new ResumeSourceRoutingWorker(
+                number,
+                chatGptWorker,
+                codexWorker,
+                input => CandidateProjectRouting.ResolveSource(
+                    _settings?.CandidateProjects ?? [],
+                    input.LegalName));
             worker.StatusChanged += Worker_StatusChanged;
             _workerViews.Add(view);
             _workerCards.Add(card);
@@ -665,7 +685,9 @@ public partial class MainWindow : Window
             _candidateProjects.Add(new CandidateProjectRowViewModel
             {
                 LegalName = candidate.LegalName,
+                ResumeSource = candidate.ResumeSource,
                 ChatGptProjectUrl = candidate.ChatGptProjectUrl,
+                CodexPrompt = candidate.CodexPrompt,
                 ArtifactDirectory = string.IsNullOrWhiteSpace(candidate.ArtifactDirectory)
                     ? settings.Runtime.ArtifactDirectory
                     : candidate.ArtifactDirectory,
@@ -694,6 +716,11 @@ public partial class MainWindow : Window
         ScreenshotFolderTextBox.Text = string.IsNullOrWhiteSpace(settings.ScreenshotDirectory)
             ? Path.Combine(settings.Runtime.ArtifactDirectory, "Submission Screenshots")
             : settings.ScreenshotDirectory;
+        var codex = settings.Codex ?? new CodexCliSettings();
+        CodexExecutableTextBox.Text = string.IsNullOrWhiteSpace(codex.ExecutablePath)
+            ? CodexCliCommand.DefaultExecutable
+            : codex.ExecutablePath;
+        CodexModelTextBox.Text = codex.Model;
         ProxyEnabledCheckBox.IsChecked = settings.Proxy.Enabled;
         ProxySchemeCombo.SelectedIndex =
             settings.Proxy.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
@@ -750,6 +777,18 @@ public partial class MainWindow : Window
             HasCredentials = ReadProxyCredentials() is not null
         });
 
+        var codex = ReadCodexSettings();
+
+        // The top-level URL is the fallback page for the browser preview. Keep a
+        // valid one even when every candidate uses Codex CLI.
+        var defaultProjectUrl = candidateProjects
+            .Where(candidate => candidate.ResumeSource == ResumeJsonSource.ChatGpt)
+            .Select(candidate => candidate.ChatGptProjectUrl)
+            .FirstOrDefault(url => !string.IsNullOrWhiteSpace(url))
+            ?? (string.IsNullOrWhiteSpace(_settings.ChatGptProjectUrl)
+                ? DefaultProjectUrl
+                : _settings.ChatGptProjectUrl);
+
         return _settings with
         {
             Runtime = _settings.Runtime with
@@ -762,12 +801,41 @@ public partial class MainWindow : Window
                 RetryBaseDelay = TimeSpan.FromSeconds(retryBase),
                 RetryMaximumDelay = TimeSpan.FromSeconds(retryMaximum)
             },
-            ChatGptProjectUrl = candidateProjects[0].ChatGptProjectUrl,
+            ChatGptProjectUrl = defaultProjectUrl,
             CandidateProjects = candidateProjects,
             LibreOfficeExecutablePath = libreOffice,
             ScreenshotDirectory = screenshotDirectory,
             ArtifactDirectoryConfirmed = true,
-            Proxy = proxy
+            Proxy = proxy,
+            Codex = codex
+        };
+    }
+
+    private CodexCliSettings ReadCodexSettings()
+    {
+        var executable = CodexExecutableTextBox.Text.Trim().Trim('"');
+        if (executable.Length == 0)
+        {
+            executable = CodexCliCommand.DefaultExecutable;
+        }
+
+        var model = CodexModelTextBox.Text.Trim();
+        if (model.Length > 0)
+        {
+            try
+            {
+                CodexCliCommand.ValidateModel(model);
+            }
+            catch (TailorWorkerConfigurationException exception)
+            {
+                throw new ArgumentException(exception.Message);
+            }
+        }
+
+        return new CodexCliSettings
+        {
+            ExecutablePath = executable,
+            Model = model
         };
     }
 
@@ -801,12 +869,25 @@ public partial class MainWindow : Window
             }
 
             var projectUrl = row.ChatGptProjectUrl.Trim();
-            if (!Uri.TryCreate(projectUrl, UriKind.Absolute, out var uri) ||
+            var codexPrompt = row.CodexPrompt.Trim();
+            if (row.UsesCodexCli)
+            {
+                if (codexPrompt.Length == 0)
+                {
+                    throw new ArgumentException(
+                        $"'{legalName}' uses Codex CLI. Enter the prompt Codex should follow for this candidate.");
+                }
+            }
+            else if (!Uri.TryCreate(projectUrl, UriKind.Absolute, out var uri) ||
                 uri.Scheme != Uri.UriSchemeHttps ||
                 !uri.Host.Equals("chatgpt.com", StringComparison.OrdinalIgnoreCase))
             {
                 throw new ArgumentException(
                     $"Enter a valid https://chatgpt.com project URL for '{legalName}'.");
+            }
+            else
+            {
+                projectUrl = uri.AbsoluteUri;
             }
 
             if (string.IsNullOrWhiteSpace(row.ArtifactDirectory))
@@ -821,7 +902,9 @@ public partial class MainWindow : Window
             result.Add(new CandidateProjectSettings
             {
                 LegalName = legalName,
-                ChatGptProjectUrl = uri.AbsoluteUri,
+                ResumeSource = row.ResumeSource,
+                ChatGptProjectUrl = projectUrl,
+                CodexPrompt = codexPrompt,
                 ArtifactDirectory = artifactDirectory,
                 Appearance = row.Appearance.Normalize()
             });
@@ -865,6 +948,91 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog(this) == true)
         {
             candidate.ArtifactDirectory = dialog.FolderName;
+        }
+    }
+
+    private void LoadCodexPrompt_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: CandidateProjectRowViewModel candidate })
+        {
+            return;
+        }
+
+        var dialog = new OpenFileDialog
+        {
+            Title = string.IsNullOrWhiteSpace(candidate.LegalName)
+                ? "Load a Codex CLI prompt"
+                : $"Load the Codex CLI prompt for {candidate.LegalName.Trim()}",
+            Filter = "Text and Markdown (*.txt;*.md)|*.txt;*.md|All files (*.*)|*.*"
+        };
+        if (dialog.ShowDialog(this) != true)
+        {
+            return;
+        }
+
+        try
+        {
+            var text = File.ReadAllText(dialog.FileName, Encoding.UTF8);
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                throw new InvalidDataException("The selected prompt file is empty.");
+            }
+
+            candidate.CodexPrompt = text;
+            SettingsResultText.Text =
+                $"Loaded {Path.GetFileName(dialog.FileName)} as the Codex prompt. Save to apply it.";
+        }
+        catch (Exception exception)
+        {
+            ShowError("Could not load the prompt file", exception);
+        }
+    }
+
+    private void BrowseCodexExecutable_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Choose the Codex CLI executable",
+            Filter = "Codex CLI (codex.exe;codex.cmd)|codex.exe;codex.cmd|Programs (*.exe;*.cmd;*.bat)|*.exe;*.cmd;*.bat"
+        };
+        if (dialog.ShowDialog(this) == true)
+        {
+            CodexExecutableTextBox.Text = dialog.FileName;
+        }
+    }
+
+    private async void TestCodex_Click(object sender, RoutedEventArgs e)
+    {
+        TestCodexButton.IsEnabled = false;
+        CodexTestResultText.Foreground = new SolidColorBrush(
+            (Color)ColorConverter.ConvertFromString("#94A3B8"));
+        CodexTestResultText.Text = "Checking Codex CLI and sending a one-line test prompt…";
+        try
+        {
+            var codex = ReadCodexSettings();
+            var workRoot = Path.Combine(
+                _settings?.Runtime.DataDirectory ?? _bootstrapDataDirectory,
+                "codex");
+            var result = await CodexCliProbe.RunAsync(codex, workRoot, _lifetime.Token);
+            CodexTestResultText.Foreground = new SolidColorBrush(
+                (Color)ColorConverter.ConvertFromString(result.IsSuccess ? "#86EFAC" : "#FCA5A5"));
+            CodexTestResultText.Text = result.Message;
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            CodexTestResultText.Foreground = new SolidColorBrush(
+                (Color)ColorConverter.ConvertFromString("#FCA5A5"));
+            CodexTestResultText.Text = exception.Message;
+        }
+        finally
+        {
+            if (!_isClosing)
+            {
+                TestCodexButton.IsEnabled = true;
+            }
         }
     }
 

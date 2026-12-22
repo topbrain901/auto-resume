@@ -1,7 +1,9 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using RorexAutoResume.Core.Domain;
+using RorexAutoResume.Core.Json;
 using RorexAutoResume.Infrastructure.Artifacts;
+using RorexAutoResume.Infrastructure.Persistence;
 
 namespace RorexAutoResume.App;
 
@@ -91,7 +93,9 @@ public sealed class CandidateProjectRowViewModel : NotifyObject
 {
     private string _legalName = string.Empty;
     private string _chatGptProjectUrl = string.Empty;
+    private string _codexPrompt = string.Empty;
     private string _artifactDirectory = string.Empty;
+    private ResumeJsonSource _resumeSource = ResumeJsonSource.ChatGpt;
 
     public string LegalName
     {
@@ -110,10 +114,62 @@ public sealed class CandidateProjectRowViewModel : NotifyObject
 
     public ResumeAppearance Appearance { get; set; } = ResumeAppearance.Default;
 
+    public ResumeJsonSource ResumeSource
+    {
+        get => _resumeSource;
+        set
+        {
+            if (Set(ref _resumeSource, value))
+            {
+                OnPropertyChanged(nameof(ResumeSourceIndex));
+                OnPropertyChanged(nameof(UsesChatGpt));
+                OnPropertyChanged(nameof(UsesCodexCli));
+            }
+        }
+    }
+
+    /// <summary>Index into the source ComboBox: 0 = ChatGPT, 1 = Codex CLI.</summary>
+    public int ResumeSourceIndex
+    {
+        get => ResumeSource == ResumeJsonSource.CodexCli ? 1 : 0;
+        set => ResumeSource = value == 1 ? ResumeJsonSource.CodexCli : ResumeJsonSource.ChatGpt;
+    }
+
+    public bool UsesChatGpt => ResumeSource == ResumeJsonSource.ChatGpt;
+    public bool UsesCodexCli => ResumeSource == ResumeJsonSource.CodexCli;
+
     public string ChatGptProjectUrl
     {
         get => _chatGptProjectUrl;
         set => Set(ref _chatGptProjectUrl, value);
+    }
+
+    public string CodexPrompt
+    {
+        get => _codexPrompt;
+        set
+        {
+            if (Set(ref _codexPrompt, value))
+            {
+                OnPropertyChanged(nameof(CodexPromptStatus));
+            }
+        }
+    }
+
+    public string CodexPromptStatus
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(_codexPrompt))
+            {
+                return "Required: paste the instructions Codex should follow for this candidate.";
+            }
+
+            var placement = _codexPrompt.Contains(ResumeTailoringPrompt.JobDescriptionPlaceholder, StringComparison.Ordinal)
+                ? $"The job description replaces {ResumeTailoringPrompt.JobDescriptionPlaceholder}."
+                : "The job description is added after this prompt.";
+            return $"{_codexPrompt.Trim().Length:N0} characters. {placement}";
+        }
     }
 
     public string ArtifactDirectory

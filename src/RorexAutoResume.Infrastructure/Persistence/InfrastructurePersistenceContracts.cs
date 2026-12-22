@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using RorexAutoResume.Core.Configuration;
 using RorexAutoResume.Core.Domain;
 using RorexAutoResume.Infrastructure.Artifacts;
@@ -89,19 +90,85 @@ public sealed record InfrastructureAppSettings
     public string ScreenshotDirectory { get; init; } = string.Empty;
     public bool ArtifactDirectoryConfirmed { get; init; }
     public GlobalProxySettings Proxy { get; init; } = new();
+    public CodexCliSettings Codex { get; init; } = new();
+}
+
+/// <summary>
+/// Where a candidate's resume JSON comes from.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ResumeJsonSource>))]
+public enum ResumeJsonSource
+{
+    /// <summary>The embedded ChatGPT browser and the candidate's ChatGPT project.</summary>
+    ChatGpt,
+
+    /// <summary>The local Codex CLI (<c>codex exec</c>) with the candidate's own prompt.</summary>
+    CodexCli
 }
 
 public sealed record CandidateProjectSettings
 {
     public string LegalName { get; init; } = string.Empty;
+    public ResumeJsonSource ResumeSource { get; init; } = ResumeJsonSource.ChatGpt;
     public string ChatGptProjectUrl { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Instructions sent to Codex CLI with every job description. Required when
+    /// <see cref="ResumeSource"/> is <see cref="ResumeJsonSource.CodexCli"/>.
+    /// </summary>
+    public string CodexPrompt { get; init; } = string.Empty;
+
     public string ArtifactDirectory { get; init; } = string.Empty;
     public ResumeAppearance? Appearance { get; init; }
+}
+
+public sealed record CodexCliSettings
+{
+    /// <summary>codex, or a full path to codex.exe / codex.cmd.</summary>
+    public string ExecutablePath { get; init; } = "codex";
+
+    /// <summary>Passed as <c>--model</c>. Blank uses the model in ~/.codex/config.toml.</summary>
+    public string Model { get; init; } = string.Empty;
 }
 
 public static class CandidateProjectRouting
 {
     public static string Resolve(
+        IEnumerable<CandidateProjectSettings> projects,
+        string? legalName)
+    {
+        var match = RequireCandidate(projects, legalName);
+        if (string.IsNullOrWhiteSpace(match.ChatGptProjectUrl))
+        {
+            throw new InvalidOperationException(
+                $"No ChatGPT project URL is configured for Legal Name '{legalName?.Trim()}'. " +
+                "Add it in Settings or switch the candidate to Codex CLI.");
+        }
+
+        return match.ChatGptProjectUrl;
+    }
+
+    public static ResumeJsonSource ResolveSource(
+        IEnumerable<CandidateProjectSettings> projects,
+        string? legalName) =>
+        RequireCandidate(projects, legalName).ResumeSource;
+
+    public static string ResolveCodexPrompt(
+        IEnumerable<CandidateProjectSettings> projects,
+        string? legalName)
+    {
+        var match = RequireCandidate(projects, legalName);
+        if (string.IsNullOrWhiteSpace(match.CodexPrompt))
+        {
+            throw new InvalidOperationException(
+                $"No Codex CLI prompt is configured for Legal Name '{legalName?.Trim()}'. " +
+                "Enter the prompt for that candidate in Settings.");
+        }
+
+        return match.CodexPrompt;
+    }
+
+    private static CandidateProjectSettings RequireCandidate(
         IEnumerable<CandidateProjectSettings> projects,
         string? legalName)
     {
@@ -112,15 +179,10 @@ public static class CandidateProjectRouting
                 "The tailoring request has no Legal Name. Save a Legal Name in Rorex and try again.");
         }
 
-        var match = Find(projects, normalizedName);
-        if (match is null)
-        {
-            throw new InvalidOperationException(
-                $"No ChatGPT project is configured for Legal Name '{legalName?.Trim()}'. " +
+        return Find(projects, normalizedName)
+            ?? throw new InvalidOperationException(
+                $"No candidate is configured for Legal Name '{legalName?.Trim()}'. " +
                 "Add that exact candidate in Settings.");
-        }
-
-        return match.ChatGptProjectUrl;
     }
 
     public static string? ResolveArtifactDirectory(

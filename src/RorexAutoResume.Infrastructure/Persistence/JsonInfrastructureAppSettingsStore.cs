@@ -133,6 +133,18 @@ public sealed class JsonInfrastructureAppSettingsStore : IInfrastructureAppSetti
                     nameof(settings));
             }
 
+            if (candidate.ResumeSource == ResumeJsonSource.CodexCli)
+            {
+                if (string.IsNullOrWhiteSpace(candidate.CodexPrompt))
+                {
+                    throw new ArgumentException(
+                        $"Enter the Codex CLI prompt for '{candidate.LegalName.Trim()}'.",
+                        nameof(settings));
+                }
+
+                continue;
+            }
+
             if (!Uri.TryCreate(candidate.ChatGptProjectUrl, UriKind.Absolute, out var candidateUri) ||
                 candidateUri.Scheme != Uri.UriSchemeHttps ||
                 !candidateUri.Host.Equals("chatgpt.com", StringComparison.OrdinalIgnoreCase))
@@ -141,6 +153,11 @@ public sealed class JsonInfrastructureAppSettingsStore : IInfrastructureAppSetti
                     $"Enter a valid https://chatgpt.com project URL for '{candidate.LegalName.Trim()}'.",
                     nameof(settings));
             }
+        }
+
+        if (settings.Codex is null || string.IsNullOrWhiteSpace(settings.Codex.ExecutablePath))
+        {
+            throw new ArgumentException("A Codex CLI executable path is required.", nameof(settings));
         }
 
         if (string.IsNullOrWhiteSpace(settings.SharedWebViewUserDataDirectory))

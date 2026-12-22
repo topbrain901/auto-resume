@@ -122,6 +122,14 @@ public sealed class TailorWorkerLoginRequiredException(string message)
     : InvalidOperationException(message);
 
 /// <summary>
+/// The worker cannot run as configured (for example, the Codex CLI executable
+/// is missing or the selected model is not available). Retrying the same job
+/// cannot succeed until Settings change.
+/// </summary>
+public sealed class TailorWorkerConfigurationException(string message)
+    : InvalidOperationException(message);
+
+/// <summary>
 /// ChatGPT returned a company name wrapped in square brackets. Another
 /// generation can return that company without brackets, so the job is retried.
 /// </summary>

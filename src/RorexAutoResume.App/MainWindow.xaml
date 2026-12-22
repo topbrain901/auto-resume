@@ -6,6 +6,7 @@
         Background="#0B1120" Foreground="#E5E7EB" FontFamily="Segoe UI" FontSize="13"
         UseLayoutRounding="True" Loaded="Window_Loaded" Closing="Window_Closing">
     <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
         <SolidColorBrush x:Key="Panel" Color="#111827"/>
         <SolidColorBrush x:Key="Raised" Color="#172033"/>
         <SolidColorBrush x:Key="Accent" Color="#D4AF37"/>
@@ -890,13 +891,15 @@
                             <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <TextBlock Grid.ColumnSpan="3" Text="Runtime settings" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,18"/>
                         <Label Grid.Row="1" Content="Candidate projects"/>
                         <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,10">
                             <TextBlock Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,7"
-                                       Text="Add one card per candidate. Each Legal Name has its own ChatGPT project and resume output folder."/>
-                            <ListBox x:Name="CandidateProjectsGrid" MinHeight="160" MaxHeight="430"
+                                       Text="Add one card per candidate. Each Legal Name gets its resume JSON from its own ChatGPT project or from Codex CLI with its own prompt, and has its own resume output folder."/>
+                            <ListBox x:Name="CandidateProjectsGrid" MinHeight="160" MaxHeight="640"
                                      Background="#111827" BorderBrush="#334155" BorderThickness="1"
                                      Padding="6" ScrollViewer.VerticalScrollBarVisibility="Auto"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -917,11 +920,44 @@
                                                 <TextBox Grid.Row="1" Margin="0,4,0,9"
                                                          Text="{Binding LegalName, UpdateSourceTrigger=PropertyChanged}"
                                                          ToolTip="Must match the Legal Name saved in Rorex."/>
-                                                <TextBlock Grid.Row="2" Text="ChatGPT project URL"
-                                                           Foreground="#CBD5E1" FontWeight="SemiBold"/>
-                                                <TextBox Grid.Row="3" Margin="0,4,0,9"
-                                                         Text="{Binding ChatGptProjectUrl, UpdateSourceTrigger=PropertyChanged}"
-                                                         ToolTip="Paste the full https://chatgpt.com project URL."/>
+                                                <StackPanel Grid.Row="2">
+                                                    <TextBlock Text="Resume JSON source" Foreground="#CBD5E1" FontWeight="SemiBold"/>
+                                                    <ComboBox Margin="0,4,0,9" Width="260" Height="32" HorizontalAlignment="Left"
+                                                              SelectedIndex="{Binding ResumeSourceIndex, Mode=TwoWay}"
+                                                              ToolTip="ChatGPT uses the embedded browser and this candidate's ChatGPT project. Codex CLI runs 'codex exec' locally with the prompt you enter below.">
+                                                        <ComboBoxItem Content="ChatGPT project (browser)"/>
+                                                        <ComboBoxItem Content="Codex CLI"/>
+                                                    </ComboBox>
+                                                </StackPanel>
+                                                <StackPanel Grid.Row="3"
+                                                            Visibility="{Binding UsesChatGpt, Converter={StaticResource BoolToVisibility}}">
+                                                    <TextBlock Text="ChatGPT project URL"
+                                                               Foreground="#CBD5E1" FontWeight="SemiBold"/>
+                                                    <TextBox Margin="0,4,0,9"
+                                                             Text="{Binding ChatGptProjectUrl, UpdateSourceTrigger=PropertyChanged}"
+                                                             ToolTip="Paste the full https://chatgpt.com project URL."/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Row="3"
+                                                            Visibility="{Binding UsesCodexCli, Converter={StaticResource BoolToVisibility}}">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="Codex CLI prompt (required)" VerticalAlignment="Bottom"
+                                                                   Foreground="#CBD5E1" FontWeight="SemiBold"/>
+                                                        <Button Grid.Column="1" Content="Load from file…" Margin="0"
+                                                                Padding="10,3" Click="LoadCodexPrompt_Click"/>
+                                                    </Grid>
+                                                    <TextBox Margin="0,4,0,4" MinHeight="140" MaxHeight="320"
+                                                             AcceptsReturn="True" AcceptsTab="True" TextWrapping="Wrap"
+                                                             VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12"
+                                                             VerticalContentAlignment="Top"
+                                                             Text="{Binding CodexPrompt, UpdateSourceTrigger=PropertyChanged}"
+                                                             ToolTip="The standing instructions Codex follows, such as the ones in this candidate's ChatGPT project. Put {{JOB_DESCRIPTION}} where the job description belongs, or leave it out to have the job description added at the end."/>
+                                                    <TextBlock Margin="0,0,0,9" Foreground="#94A3B8" TextWrapping="Wrap"
+                                                               Text="{Binding CodexPromptStatus}"/>
+                                                </StackPanel>
                                                 <TextBlock Grid.Row="4" Text="Resume output folder"
                                                            Foreground="#CBD5E1" FontWeight="SemiBold"/>
                                                 <Grid Grid.Row="5" Margin="0,4,0,0">
@@ -971,35 +1007,52 @@
                         <TextBox x:Name="ScreenshotFolderTextBox" Grid.Row="10" Grid.Column="1" Margin="0,5"
                                  ToolTip="The browser extension saves successful-application screenshots here through the local API."/>
                         <Button Grid.Row="10" Grid.Column="2" Content="Browse…" Click="BrowseScreenshotFolder_Click" Margin="8,5,0,5"/>
-                        <TextBlock Grid.Row="11" Grid.ColumnSpan="3" Text="ChatGPT proxy" FontSize="18"
+                        <TextBlock Grid.Row="11" Grid.ColumnSpan="3" Text="Codex CLI" FontSize="18"
                                    FontWeight="SemiBold" Margin="0,22,0,8"/>
-                        <Label Grid.Row="12" Content="Use global proxy"/>
-                        <CheckBox x:Name="ProxyEnabledCheckBox" Grid.Row="12" Grid.Column="1" Margin="0,9"
+                        <Label Grid.Row="12" Content="Codex CLI executable"/>
+                        <TextBox x:Name="CodexExecutableTextBox" Grid.Row="12" Grid.Column="1" Margin="0,5"
+                                 ToolTip="Used by candidates whose resume JSON source is Codex CLI. 'codex' is looked up on PATH; you can also enter the full path to codex.exe."/>
+                        <Button Grid.Row="12" Grid.Column="2" Content="Browse…" Click="BrowseCodexExecutable_Click" Margin="8,5,0,5"/>
+                        <Label Grid.Row="13" Content="Codex model (optional)"/>
+                        <StackPanel Grid.Row="13" Grid.Column="1" Margin="0,5">
+                            <TextBox x:Name="CodexModelTextBox" Width="260" HorizontalAlignment="Left"
+                                     ToolTip="Passed to codex exec as --model, for example gpt-6-luna. Leave blank to use the model in ~/.codex/config.toml."/>
+                            <TextBlock Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,6,0,0"
+                                       Text="Codex runs in an empty, read-only folder with no saved session. Sign in once with 'codex login' in a terminal. Jobs time out after 20 minutes."/>
+                        </StackPanel>
+                        <StackPanel Grid.Row="14" Grid.Column="1" Margin="0,5">
+                            <Button x:Name="TestCodexButton" Content="Test Codex CLI" HorizontalAlignment="Left" Click="TestCodex_Click"/>
+                            <TextBlock x:Name="CodexTestResultText" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        </StackPanel>
+                        <TextBlock Grid.Row="15" Grid.ColumnSpan="3" Text="ChatGPT proxy" FontSize="18"
+                                   FontWeight="SemiBold" Margin="0,22,0,8"/>
+                        <Label Grid.Row="16" Content="Use global proxy"/>
+                        <CheckBox x:Name="ProxyEnabledCheckBox" Grid.Row="16" Grid.Column="1" Margin="0,9"
                                   Foreground="#E5E7EB" Content="Route every ChatGPT browser worker through this proxy."/>
-                        <Label Grid.Row="13" Content="Proxy scheme"/>
-                        <ComboBox x:Name="ProxySchemeCombo" Grid.Row="13" Grid.Column="1" Width="120"
+                        <Label Grid.Row="17" Content="Proxy scheme"/>
+                        <ComboBox x:Name="ProxySchemeCombo" Grid.Row="17" Grid.Column="1" Width="120"
                                   HorizontalAlignment="Left" Margin="0,5">
                             <ComboBoxItem Content="http" IsSelected="True"/>
                             <ComboBoxItem Content="https"/>
                         </ComboBox>
-                        <Label Grid.Row="14" Content="Proxy host / port"/>
-                        <StackPanel Grid.Row="14" Grid.Column="1" Orientation="Horizontal" Margin="0,5">
+                        <Label Grid.Row="18" Content="Proxy host / port"/>
+                        <StackPanel Grid.Row="18" Grid.Column="1" Orientation="Horizontal" Margin="0,5">
                             <TextBox x:Name="ProxyHostTextBox" Width="350" ToolTip="DNS name or IP address only"/>
                             <TextBlock Text=":" Margin="8,5" Foreground="#64748B"/>
                             <TextBox x:Name="ProxyPortTextBox" Width="100" Text="8080"/>
                         </StackPanel>
-                        <Label Grid.Row="15" Content="Bypass list"/>
-                        <TextBox x:Name="ProxyBypassTextBox" Grid.Row="15" Grid.Column="1" Margin="0,5"
+                        <Label Grid.Row="19" Content="Bypass list"/>
+                        <TextBox x:Name="ProxyBypassTextBox" Grid.Row="19" Grid.Column="1" Margin="0,5"
                                  ToolTip="Semicolon- or comma-separated hosts. Local API addresses are bypassed by default."/>
-                        <Label Grid.Row="16" Content="Proxy username (optional)"/>
-                        <TextBox x:Name="ProxyUserNameTextBox" Grid.Row="16" Grid.Column="1" Margin="0,5"/>
-                        <Label Grid.Row="17" Content="Proxy password"/>
-                        <PasswordBox x:Name="ProxyPasswordBox" Grid.Row="17" Grid.Column="1" Margin="0,5"
+                        <Label Grid.Row="20" Content="Proxy username (optional)"/>
+                        <TextBox x:Name="ProxyUserNameTextBox" Grid.Row="20" Grid.Column="1" Margin="0,5"/>
+                        <Label Grid.Row="21" Content="Proxy password"/>
+                        <PasswordBox x:Name="ProxyPasswordBox" Grid.Row="21" Grid.Column="1" Margin="0,5"
                                      Background="#0F172A" Foreground="#F8FAFC" BorderBrush="#334155" Padding="8,6"
                                      ToolTip="Leave blank to keep the currently saved password for the same username."/>
-                        <TextBlock Grid.Row="18" Grid.Column="1" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,6,0,0"
+                        <TextBlock Grid.Row="22" Grid.Column="1" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,6,0,0"
                                    Text="Credentials are encrypted with Windows DPAPI and never stored in settings or browser command-line arguments. HTTP/HTTPS proxies only."/>
-                        <StackPanel Grid.Row="19" Grid.Column="1" Margin="0,20,0,0">
+                        <StackPanel Grid.Row="23" Grid.Column="1" Margin="0,20,0,0">
                             <StackPanel Orientation="Horizontal">
                                 <Button Style="{StaticResource PrimaryButton}" Content="Save &amp; restart service" Click="SaveSettings_Click"/>
                                 <Button x:Name="TestProxyButton" Content="Test proxy" Click="TestProxy_Click"/>
